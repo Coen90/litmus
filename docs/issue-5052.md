@@ -1,5 +1,9 @@
 # LitmusChaos #5052 기여 인수인계
 
+> **2026-12-15 업데이트** — 백엔드(동시성 보호 + `go vet` 포함) 및 프론트엔드 구현과 단위/동시성/브라우저 E2E 검증이 완료되어 `fork/codex/fix-5052-project-owner` 브랜치에 반영되었습니다.
+> - 상세 변경 사항 및 다른 PC 이어받기 안내: [docs/issue-5052-changes.md](./issue-5052-changes.md)
+> - 바로 복사 가능한 PR 제목/본문: [docs/issue-5052-pr.md](./issue-5052-pr.md)
+
 2026-12-14 기준 · [원본 이슈 #5052](https://github.com/litmuschaos/litmus/issues/5052) · [Coen90의 재현 결과와 제안](https://github.com/litmuschaos/litmus/issues/5052#issuecomment-7688171782) · [검토한 master 커밋](https://github.com/litmuschaos/litmus/commit/7a7a4ebb9e20ae443cde072ec069dc6ab8eb94aa)
 
 **현재 단계** — 로컬에서 UI 문제를 재현했고 기존 PR을 검토한 뒤 이슈에 접근 방식을 남겼다. 이슈는 열려 있으며 작성 시점에 제안에 대한 메인테이너의 답변은 없다. 기능 구현, 회귀 테스트 추가, 새 PR 제출은 아직 남아 있다.
