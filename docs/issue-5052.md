@@ -1,16 +1,20 @@
 # LitmusChaos #5052 기여 인수인계
 
-> **2026-12-15 업데이트** — 백엔드(동시성 보호 + `go vet` 포함) 및 프론트엔드 구현과 단위/동시성/브라우저 E2E 검증이 완료되어 `fork/codex/fix-5052-project-owner` 브랜치에 반영되었습니다.
-> - 상세 변경 사항 및 다른 PC 이어받기 안내: [docs/issue-5052-changes.md](./issue-5052-changes.md)
-> - 바로 복사 가능한 PR 제목/본문: [docs/issue-5052-pr.md](./issue-5052-pr.md)
+**2026-12-15 · 최종 리뷰 결과는 수정 요청(REQUEST CHANGES)이다.** 공동 Owner 관리와 두 탈퇴 경로의 기본 동작을 확인했다. 추가 검증 5건이 두 버전 모두에서 실패해 PR 제출을 보류했다. 아직 PR이나 후속 이슈를 게시하지 않았다.
 
-2026-12-14 기준 · [원본 이슈 #5052](https://github.com/litmuschaos/litmus/issues/5052) · [Coen90의 재현 결과와 제안](https://github.com/litmuschaos/litmus/issues/5052#issuecomment-7688171782) · [검토한 master 커밋](https://github.com/litmuschaos/litmus/commit/7a7a4ebb9e20ae443cde072ec069dc6ab8eb94aa)
+[원본 이슈 #5052](https://github.com/litmuschaos/litmus/issues/5052) · [Coen90의 제안](https://github.com/litmuschaos/litmus/issues/5052#issuecomment-7688171782) · [검토한 master](https://github.com/litmuschaos/litmus/commit/7a7a4ebb9e20ae443cde072ec069dc6ab8eb94aa) · [구현 커밋](https://github.com/Coen90/litmus/commit/42833c6257d6f250dc181e8e0fc8a986b9054e1b)
 
-**현재 단계** — 로컬에서 UI 문제를 재현했고 기존 PR을 검토한 뒤 이슈에 접근 방식을 남겼다. 이슈는 열려 있으며 작성 시점에 제안에 대한 메인테이너의 답변은 없다. 기능 구현, 회귀 테스트 추가, 새 PR 제출은 아직 남아 있다.
+| 이어서 할 일 | 참고할 문서 |
+|---|---|
+| 마지막 활성 Owner 보호, 초대 상태 처리, 저장 시점 권한 확인부터 보완한다. | [최종 코드 리뷰와 master 비교표](issue-5052-review/README.md) · [검토 범위와 결과](issue-5052-review/review-receipt.md) |
+| 구현한 기능과 기존 테스트 결과를 확인한다. | [5개 커밋과 변경 사항](issue-5052-changes.md) |
+| 초대 수락 직후 목록, 직접 링크를 통한 본인 강등, API 생성 결과를 다시 검증한다. | [비교 테스트, 로그와 재실행 방법](issue-5052-review/evidence/README.md) |
+| 수정 후 최신 검증 결과와 화면 자료를 반영한다. | [영문 PR 제목과 본문 초안](issue-5052-pr.md) |
+| 공동 Owner 계정 비활성화와 탈퇴자 대기 목록 표시는 각각 별도로 추적한다. | [영문 후속 이슈 초안 2건](issue-5052-review/follow-up-issues.md) |
 
 **목표** — Owner가 다른 Owner를 관리하고 스스로 권한을 낮추거나 탈퇴할 수 있게 한다. 각 작업이 끝난 뒤에도 프로젝트를 관리할 수 있는 활성 Owner가 최소 한 명 남아야 한다.
 
-**다음 작업** — 이슈의 새 댓글과 연결된 PR을 확인한다. 최신 원본에서 구현 브랜치를 만들고, 마지막 Owner의 탈퇴와 동시 변경을 검증할 테스트부터 작성한다.
+**검증 현황** — 구현 브랜치의 인증 모듈 테스트(동시성 6종 × 15회 포함)와 웹 145개 테스트는 통과했다. 추가 검증에서는 활성 Owner가 남지 않은 경우가 4건, 요청자 권한 검증 실패가 1건이었다. 두 커밋에서 같은 결과가 나왔다. 초대 수락 후 목록 갱신은 이번 변경으로 영향 범위가 넓어져 이 PR에 포함한다.
 
 ## 1. 다른 PC에서 시작하기
 
@@ -25,10 +29,19 @@ git remote add origin https://github.com/litmuschaos/litmus.git
 git fetch origin master
 git remote -v
 git show fork/codex/5052-notes:docs/issue-5052.md
-git switch --no-track -c codex/fix-5052-project-owner origin/master
+git switch --track fork/codex/fix-5052-project-owner
 ```
 
-기존 복제본에서는 `git remote -v`와 `git status`부터 확인한다. 원격 이름이 다르면 명령에서 이름을 맞춘다. 문서 브랜치가 안 보이면 `git fetch fork`를 실행한다. 이미 작업 브랜치가 있다면 새로 만들지 않고 그 브랜치에서 이어간다. 예전 `Coen90-fix-project-member-rbac` 브랜치는 [#5512](https://github.com/litmuschaos/litmus/pull/5512)의 멤버 목록 조회 권한 작업이다.
+기존 복제본에서는 `git remote -v`와 `git status`부터 확인한다. 원격 이름이 다르면 명령에서 이름을 맞춘다. 문서 브랜치가 안 보이면 `git fetch fork`를 실행한다. 이미 작업 브랜치가 있다면 작업 트리가 깨끗할 때 아래처럼 갱신한다. 로컬 커밋과 갈라졌다면 자동으로 덮어쓰지 않고 중단된다.
+
+```bash
+git fetch fork
+git switch codex/fix-5052-project-owner
+git merge --ff-only fork/codex/fix-5052-project-owner
+git show fork/codex/5052-notes:docs/issue-5052-review/README.md
+```
+
+예전 `Coen90-fix-project-member-rbac` 브랜치는 [#5512](https://github.com/litmuschaos/litmus/pull/5512)의 멤버 목록 조회 권한 작업이다.
 
 ### 로컬 실행
 
@@ -52,7 +65,7 @@ MongoDB 4.2 복제 세트와 인증 API, GraphQL, 웹 개발 서버가 시작된
 | GraphQL | `http://localhost:8080/status`와 웹 프록시 `https://localhost:8185/api/status`에서 200 응답을 확인했다. |
 | MongoDB | `docker ps`에서 `m1`, `m2`, `m3`와 포트 `27015`, `27016`, `27017`을 확인한다. |
 
-## 2. 재현 절차와 관찰 결과
+## 2. 구현 전 master의 재현 절차와 관찰 결과
 
 [시스템 역할](../chaoscenter/authentication/pkg/entities/user.go#L7-L16)은 계정 관리 권한을 정한다. [프로젝트 역할](../chaoscenter/authentication/pkg/entities/project.go#L163-L188)은 프로젝트마다 다르다. 일반 User도 Owner가 될 수 있다. A는 계정 생성을 위해 Admin을 쓰며, 프로젝트에서는 B와 같은 Owner다.
 
@@ -64,7 +77,7 @@ MongoDB 4.2 복제 세트와 인증 API, GraphQL, 웹 개발 서버가 시작된
 
 1. A로 로그인해 재현용 프로젝트를 새로 만든다.
 2. `Settings → User Management → New User`에서 B와 C 계정을 만든다.
-3. `Project Setup → Members → New Member`에서 **처음부터 B는 Owner, C는 Editor로 초대**한다. 활성 멤버의 역할 변경 메뉴가 현재 비활성화되어 있다.
+3. `Project Setup → Members → New Member`에서 **처음부터 B는 Owner, C는 Editor로 초대**한다. 검토한 master에서는 활성 멤버의 역할 변경 메뉴가 비활성화되어 있다.
 4. B와 C로 각각 로그인해 `Settings → Overview`에서 초대를 수락한다. 브라우저 프로필을 분리하면 동시 요청도 확인하기 쉽다.
 5. A로 돌아와 `Members → Active members`에서 C와 B의 메뉴를 비교한다. 원본 이슈의 핵심은 **A가 초대한 B를 제거하거나 B의 역할을 바꾸지 못하는 현상**이다.
 6. B의 화면에서도 A의 메뉴와 계정 설정의 탈퇴 기능을 확인한다. 각 변경 테스트는 A와 B가 모두 Owner인 상태로 다시 시작한다. 프로젝트 삭제는 테스트에 필요하지 않다.
@@ -80,6 +93,7 @@ MongoDB 4.2 복제 세트와 인증 API, GraphQL, 웹 개발 서버가 시작된
 | 2026-04-28 | [CI 확인 요청](https://github.com/litmuschaos/litmus/pull/5385#issuecomment-4205900690) 후 [#5385가 활동 중단으로 미병합 종료](https://github.com/litmuschaos/litmus/pull/5385#issuecomment-4334319627)됐다. [#5052는 기여자를 다시 모집](https://github.com/litmuschaos/litmus/issues/5052#issuecomment-4334322950)했다. |
 | 2026-05 ~ 10 | [Coen90이 기여 의사를 전달](https://github.com/litmuschaos/litmus/issues/5052#issuecomment-4472878303)했다. [PriteshKiri가 접근 방법 공유와 중복 작업 방지](https://github.com/litmuschaos/litmus/issues/5052#issuecomment-6120025755)를 요청했다. |
 | 2026-12-14 | [영문 댓글 게시 완료](https://github.com/litmuschaos/litmus/issues/5052#issuecomment-7688171782). 재현 결과, 마지막 Owner 보호, 원자적 업데이트, UI 갱신과 동시성 회귀 테스트 계획을 공유했다. |
+| 2026-12-15 | [구현 브랜치](https://github.com/Coen90/litmus/tree/codex/fix-5052-project-owner)에 5개 커밋을 반영하고 [추가 검증과 코드 리뷰](issue-5052-review/README.md)를 마쳤다. 후속 수정이 남았다. |
 
 ### 제안한 동작과 유지할 정책
 
@@ -97,7 +111,7 @@ MongoDB 4.2 복제 세트와 인증 API, GraphQL, 웹 개발 서버가 시작된
 
 **아직 합의할 사항** — 생성자도 초대받은 Owner와 동일하게 강등·제거할 수 있도록 제안하는 방향이다. 생성 이력 `CreatedBy`는 보존한다. 자진 탈퇴와 본인 강등을 같은 PR에 포함할지 새 피드백을 확인한다. 프로젝트 삭제 정책 변경, 계정 비활성화 정책, 감사 이력과 알림은 별도 논의로 둔다.
 
-## 4. 현재 코드에서 확인한 원인
+## 4. 구현 전 master에서 확인한 원인
 
 아래 경로는 2026-12-14에 확인한 코드 기준이다. 다른 PC에서 원본이 바뀌면 함수명으로 다시 찾는다.
 
@@ -141,7 +155,7 @@ MongoDB 4.2 복제 세트와 인증 API, GraphQL, 웹 개발 서버가 시작된
 - 조건을 만족하면 제거는 `$pull`, 역할 변경은 `arrayFilters`와 `$set`을 썼다. 조건과 변경은 한 번의 쓰기로 처리했다.
 - A와 B만 Owner인 상태에서 서로를 동시에 제거한다고 가정한다. A가 B를 먼저 제거하면 다음 쓰기 시점에는 A 외에 수락한 Owner가 없다. 두 번째 요청의 필터가 일치하지 않으므로 A가 남는다. [MongoDB 단일 문서 원자성](https://www.mongodb.com/docs/manual/core/write-operations-atomicity/)에 따른 동작이다.
 
-**이번 구현에서 확장할 점**
+**#5385와 비교해 확인할 사항**
 
 1. 변경 시점에도 요청자가 해당 작업을 할 권한이 있는지, 대상의 멤버십이 기대 상태인지 확인한다. 프로젝트의 멤버 상태와 인증된 사용자 ID를 사용한다.
 2. 강등, 제거, 탈퇴가 활성 Owner를 줄일 때 공통 조건을 적용한다. 본인 탈퇴는 [기존의 `Exited` 상태 전환](../chaoscenter/authentication/pkg/project/repository.go#L256-L300)을 보존한다. 정상적인 역할 승격과 일반 멤버 작업을 막지 않는다.
@@ -150,7 +164,7 @@ MongoDB 4.2 복제 세트와 인증 API, GraphQL, 웹 개발 서버가 시작된
 
 ## 6. 검증 계획과 PR 준비
 
-아래는 **구현 후 통과해야 할 테스트**다. 앞에서 기록한 UI 관찰과 구분한다. 매 시나리오마다 원래 멤버 구성으로 되돌리거나 별도 테스트 프로젝트를 준비한다.
+아래는 **수정 후 확인할 동작**이다. 실제 통과 여부는 [검증 기록](issue-5052-review/README.md)을 참고한다. 매 시나리오마다 원래 멤버 구성으로 되돌리거나 별도 테스트 프로젝트를 준비한다.
 
 | 조건과 작업 | 기대 결과 |
 | --- | --- |
@@ -169,7 +183,7 @@ MongoDB 4.2 복제 세트와 인증 API, GraphQL, 웹 개발 서버가 시작된
 
 기존 [TestInvitationHandlersActOnTheCaller](../chaoscenter/authentication/api/handlers/rest/project_handler_test.go#L331-L394)는 초대 수락·거절·탈퇴가 로그인한 본인에게 적용되는지 확인한다. 이 회귀 테스트를 유지하고 [#5600](https://github.com/litmuschaos/litmus/pull/5600)의 동작을 보존한다. 핸들러 테스트와 별도로 격리된 MongoDB에서 동시 작업을 검증한다. 웹에서는 메뉴 노출, 비활성 사유, 성공 후 이동과 목록 갱신을 테스트한다.
 
-저장소 루트에서 각 블록을 별도 터미널로 실행한다. 기준 커밋에서 `-run`으로 지정한 기존 테스트는 수락·거절·탈퇴 3개 하위 사례가 모두 통과했다. 마지막 Owner 보호와 동시성은 새 테스트로 검증해야 한다. 아래의 전체 테스트와 정적 검사는 구현 후 실행할 명령이다.
+저장소 루트에서 각 블록을 별도 터미널로 실행한다. 기준 커밋에서 `-run`으로 지정한 기존 테스트는 수락·거절·탈퇴 3개 하위 사례가 모두 통과했다. 추가 검증에는 [별도 테스트 절차](issue-5052-review/evidence/README.md)를 사용한다. 아래는 구현 브랜치에서 다시 실행할 기본 명령이다.
 
 ```bash
 cd chaoscenter/authentication
@@ -195,12 +209,11 @@ yarn test
 ```bash
 git commit -s -m "fix(chaoscenter): allow owners to manage membership while preserving the last owner"
 git fetch origin master
-git rebase origin/master
 git diff --check origin/master...HEAD
 git diff --stat origin/master...HEAD
 ```
 
-4. 리베이스 후 테스트를 다시 실행한다. 결과를 확인한 뒤 `git push -u fork HEAD`로 구현 브랜치를 푸시한다.
+4. 원본과의 차이를 확인하고 수정한 구현 브랜치에서 테스트를 다시 실행한다. 결과를 확인한 뒤 `git push -u fork HEAD`로 구현 브랜치를 푸시한다.
 5. `Coen90/litmus`의 구현 브랜치에서 `litmuschaos/litmus:master`로 PR을 연다. [#5052](https://github.com/litmuschaos/litmus/issues/5052)를 연결하고 기존 PR에서 참고한 부분, 동시성 테스트 결과, 변경 전후 UI 스크린샷을 첨부한다. 문서 브랜치는 PR에 포함하지 않는다.
 
 ## 부록. 역할이 달라진 배경

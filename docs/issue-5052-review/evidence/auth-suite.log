@@ -1,0 +1,298 @@
+?   	github.com/litmuschaos/litmus/chaoscenter/authentication/api	[no test files]
+?   	github.com/litmuschaos/litmus/chaoscenter/authentication/api/handlers	[no test files]
+=== RUN   TestGetProjectById
+=== RUN   TestGetProjectById/PositiveTestProjectExists
+=== RUN   TestGetProjectById/NegativeTestProjectDoesNotExist
+=== RUN   TestGetProjectById/NegativeTestFindUsersFails
+--- PASS: TestGetProjectById (0.00s)
+    --- PASS: TestGetProjectById/PositiveTestProjectExists (0.00s)
+    --- PASS: TestGetProjectById/NegativeTestProjectDoesNotExist (0.00s)
+    --- PASS: TestGetProjectById/NegativeTestFindUsersFails (0.00s)
+=== RUN   TestGetUserById
+=== RUN   TestGetUserById/PositiveTestUserExists
+=== RUN   TestGetUserById/NegativeTestUserDoesNotExist
+--- PASS: TestGetUserById (0.00s)
+    --- PASS: TestGetUserById/PositiveTestUserExists (0.00s)
+    --- PASS: TestGetUserById/NegativeTestUserDoesNotExist (0.00s)
+PASS
+ok  	github.com/litmuschaos/litmus/chaoscenter/authentication/api/handlers/grpc	1.440s
+=== RUN   TestCapabilities
+=== RUN   TestCapabilities/OAuth_Enabled
+=== RUN   TestCapabilities/OAuth_Disabled
+--- PASS: TestCapabilities (0.00s)
+    --- PASS: TestCapabilities/OAuth_Enabled (0.00s)
+    --- PASS: TestCapabilities/OAuth_Disabled (0.00s)
+=== RUN   TestOAuthLogin
+--- PASS: TestOAuthLogin (0.00s)
+=== RUN   TestOAuthCallbackRejectsUnusableEmailClaims
+=== RUN   TestOAuthCallbackRejectsUnusableEmailClaims/email_not_verified_by_the_provider
+=== RUN   TestOAuthCallbackRejectsUnusableEmailClaims/email_verified_claim_absent
+=== RUN   TestOAuthCallbackRejectsUnusableEmailClaims/no_email_claim_at_all
+--- PASS: TestOAuthCallbackRejectsUnusableEmailClaims (0.20s)
+    --- PASS: TestOAuthCallbackRejectsUnusableEmailClaims/email_not_verified_by_the_provider (0.06s)
+    --- PASS: TestOAuthCallbackRejectsUnusableEmailClaims/email_verified_claim_absent (0.06s)
+    --- PASS: TestOAuthCallbackRejectsUnusableEmailClaims/no_email_claim_at_all (0.08s)
+=== RUN   TestOAuthCallbackAcceptsVerifiedEmail
+--- PASS: TestOAuthCallbackAcceptsVerifiedEmail (0.03s)
+=== RUN   TestStatus
+=== RUN   TestStatus/Success_with_valid_data
+=== RUN   TestStatus/Failed_with_invalid_request
+--- PASS: TestStatus (0.00s)
+    --- PASS: TestStatus/Success_with_valid_data (0.00s)
+    --- PASS: TestStatus/Failed_with_invalid_request (0.00s)
+=== RUN   TestReadiness
+=== RUN   TestReadiness/Success_with_valid_data
+=== RUN   TestReadiness/Failed_with_invalid_data
+--- PASS: TestReadiness (0.00s)
+    --- PASS: TestReadiness/Success_with_valid_data (0.00s)
+    --- PASS: TestReadiness/Failed_with_invalid_data (0.00s)
+=== RUN   TestGetUserWithProject
+=== RUN   TestGetUserWithProject/Failed_to_retrieve_user_with_projects
+=== RUN   TestGetUserWithProject/Successfully_retrieve_user_with_projects
+=== RUN   TestGetUserWithProject/Successfully_retrieve_user_with_projects_if_logged_user_has_admin_role
+--- PASS: TestGetUserWithProject (0.00s)
+    --- PASS: TestGetUserWithProject/Failed_to_retrieve_user_with_projects (0.00s)
+    --- PASS: TestGetUserWithProject/Successfully_retrieve_user_with_projects (0.00s)
+    --- PASS: TestGetUserWithProject/Successfully_retrieve_user_with_projects_if_logged_user_has_admin_role (0.00s)
+=== RUN   TestGetProjectsByUserID
+=== RUN   TestGetProjectsByUserID/Failed_with_invalid_data
+=== RUN   TestGetProjectsByUserID/Successful_retrieve_of_project
+--- PASS: TestGetProjectsByUserID (0.00s)
+    --- PASS: TestGetProjectsByUserID/Failed_with_invalid_data (0.00s)
+    --- PASS: TestGetProjectsByUserID/Successful_retrieve_of_project (0.00s)
+=== RUN   TestGetProject
+=== RUN   TestGetProject/unauthorized_request_to_Project
+=== RUN   TestGetProject/Successful_to_find_Project
+--- PASS: TestGetProject (0.00s)
+    --- PASS: TestGetProject/unauthorized_request_to_Project (0.00s)
+    --- PASS: TestGetProject/Successful_to_find_Project (0.00s)
+=== RUN   TestInvitationHandlersActOnTheCaller
+=== RUN   TestInvitationHandlersActOnTheCaller/accept_invitation
+=== RUN   TestInvitationHandlersActOnTheCaller/decline_invitation
+=== RUN   TestInvitationHandlersActOnTheCaller/leave_project
+--- PASS: TestInvitationHandlersActOnTheCaller (0.00s)
+    --- PASS: TestInvitationHandlersActOnTheCaller/accept_invitation (0.00s)
+    --- PASS: TestInvitationHandlersActOnTheCaller/decline_invitation (0.00s)
+    --- PASS: TestInvitationHandlersActOnTheCaller/leave_project (0.00s)
+=== RUN   TestGetProjectStats
+=== RUN   TestGetProjectStats/non_admin_caller_is_denied_without_reading_project_stats
+=== RUN   TestGetProjectStats/admin_caller_receives_project_stats
+--- PASS: TestGetProjectStats (0.00s)
+    --- PASS: TestGetProjectStats/non_admin_caller_is_denied_without_reading_project_stats (0.00s)
+    --- PASS: TestGetProjectStats/admin_caller_receives_project_stats (0.00s)
+=== RUN   TestLeaveProject
+=== RUN   TestLeaveProject/fails_when_only_one_owner_exists_with_explicit_role=Owner
+=== RUN   TestLeaveProject/fails_when_only_one_owner_exists_even_if_role_is_omitted_in_request_body
+=== RUN   TestLeaveProject/fails_when_only_one_accepted_owner_exists_and_other_owner_invitation_is_pending
+=== RUN   TestLeaveProject/succeeds_when_two_or_more_active_owners_exist
+=== RUN   TestLeaveProject/returns_400_when_concurrent_leave_leaves_caller_as_the_last_owner
+=== RUN   TestLeaveProject/succeeds_when_non-owner_leaves_even_if_only_one_owner_exists
+--- PASS: TestLeaveProject (0.00s)
+    --- PASS: TestLeaveProject/fails_when_only_one_owner_exists_with_explicit_role=Owner (0.00s)
+    --- PASS: TestLeaveProject/fails_when_only_one_owner_exists_even_if_role_is_omitted_in_request_body (0.00s)
+    --- PASS: TestLeaveProject/fails_when_only_one_accepted_owner_exists_and_other_owner_invitation_is_pending (0.00s)
+    --- PASS: TestLeaveProject/succeeds_when_two_or_more_active_owners_exist (0.00s)
+    --- PASS: TestLeaveProject/returns_400_when_concurrent_leave_leaves_caller_as_the_last_owner (0.00s)
+    --- PASS: TestLeaveProject/succeeds_when_non-owner_leaves_even_if_only_one_owner_exists (0.00s)
+=== RUN   TestUpdateMemberRole
+=== RUN   TestUpdateMemberRole/owner_can_change_lower_role_member_permissions
+=== RUN   TestUpdateMemberRole/owner_can_change_lower_role_member_permissions/Editor_to_Executor
+=== RUN   TestUpdateMemberRole/owner_can_change_lower_role_member_permissions/Editor_to_Viewer
+=== RUN   TestUpdateMemberRole/owner_can_change_lower_role_member_permissions/Editor_to_Owner
+=== RUN   TestUpdateMemberRole/owner_can_demote_another_owner_when_multiple_owners_exist
+=== RUN   TestUpdateMemberRole/owner_can_demote_another_owner_when_multiple_owners_exist/Owner_to_Editor
+=== RUN   TestUpdateMemberRole/owner_can_demote_another_owner_when_multiple_owners_exist/Owner_to_Executor
+=== RUN   TestUpdateMemberRole/owner_can_demote_another_owner_when_multiple_owners_exist/Owner_to_Viewer
+=== RUN   TestUpdateMemberRole/owner_can_demote_themselves_when_multiple_owners_exist
+=== RUN   TestUpdateMemberRole/owner_can_demote_themselves_when_multiple_owners_exist/Owner_to_Editor
+=== RUN   TestUpdateMemberRole/owner_can_demote_themselves_when_multiple_owners_exist/Owner_to_Executor
+=== RUN   TestUpdateMemberRole/owner_can_demote_themselves_when_multiple_owners_exist/Owner_to_Viewer
+=== RUN   TestUpdateMemberRole/sole_owner_cannot_demote_themselves
+=== RUN   TestUpdateMemberRole/sole_owner_re-selecting_Owner_succeeds_as_no-op
+=== RUN   TestUpdateMemberRole/fails_when_target_user_is_not_an_accepted_member_of_the_project
+=== RUN   TestUpdateMemberRole/fails_when_target_user_is_not_an_accepted_member_of_the_project/missing_member
+=== RUN   TestUpdateMemberRole/fails_when_target_user_is_not_an_accepted_member_of_the_project/exited_member
+=== RUN   TestUpdateMemberRole/returns_400_when_concurrent_update_triggers_last-owner_or_missing-member_error
+=== RUN   TestUpdateMemberRole/returns_400_when_concurrent_update_triggers_last-owner_or_missing-member_error/last_owner_race_error
+=== RUN   TestUpdateMemberRole/returns_400_when_concurrent_update_triggers_last-owner_or_missing-member_error/concurrently_removed_member_error
+=== RUN   TestUpdateMemberRole/non-owner_cannot_update_member_role
+--- PASS: TestUpdateMemberRole (0.00s)
+    --- PASS: TestUpdateMemberRole/owner_can_change_lower_role_member_permissions (0.00s)
+        --- PASS: TestUpdateMemberRole/owner_can_change_lower_role_member_permissions/Editor_to_Executor (0.00s)
+        --- PASS: TestUpdateMemberRole/owner_can_change_lower_role_member_permissions/Editor_to_Viewer (0.00s)
+        --- PASS: TestUpdateMemberRole/owner_can_change_lower_role_member_permissions/Editor_to_Owner (0.00s)
+    --- PASS: TestUpdateMemberRole/owner_can_demote_another_owner_when_multiple_owners_exist (0.00s)
+        --- PASS: TestUpdateMemberRole/owner_can_demote_another_owner_when_multiple_owners_exist/Owner_to_Editor (0.00s)
+        --- PASS: TestUpdateMemberRole/owner_can_demote_another_owner_when_multiple_owners_exist/Owner_to_Executor (0.00s)
+        --- PASS: TestUpdateMemberRole/owner_can_demote_another_owner_when_multiple_owners_exist/Owner_to_Viewer (0.00s)
+    --- PASS: TestUpdateMemberRole/owner_can_demote_themselves_when_multiple_owners_exist (0.00s)
+        --- PASS: TestUpdateMemberRole/owner_can_demote_themselves_when_multiple_owners_exist/Owner_to_Editor (0.00s)
+        --- PASS: TestUpdateMemberRole/owner_can_demote_themselves_when_multiple_owners_exist/Owner_to_Executor (0.00s)
+        --- PASS: TestUpdateMemberRole/owner_can_demote_themselves_when_multiple_owners_exist/Owner_to_Viewer (0.00s)
+    --- PASS: TestUpdateMemberRole/sole_owner_cannot_demote_themselves (0.00s)
+    --- PASS: TestUpdateMemberRole/sole_owner_re-selecting_Owner_succeeds_as_no-op (0.00s)
+    --- PASS: TestUpdateMemberRole/fails_when_target_user_is_not_an_accepted_member_of_the_project (0.00s)
+        --- PASS: TestUpdateMemberRole/fails_when_target_user_is_not_an_accepted_member_of_the_project/missing_member (0.00s)
+        --- PASS: TestUpdateMemberRole/fails_when_target_user_is_not_an_accepted_member_of_the_project/exited_member (0.00s)
+    --- PASS: TestUpdateMemberRole/returns_400_when_concurrent_update_triggers_last-owner_or_missing-member_error (0.00s)
+        --- PASS: TestUpdateMemberRole/returns_400_when_concurrent_update_triggers_last-owner_or_missing-member_error/last_owner_race_error (0.00s)
+        --- PASS: TestUpdateMemberRole/returns_400_when_concurrent_update_triggers_last-owner_or_missing-member_error/concurrently_removed_member_error (0.00s)
+    --- PASS: TestUpdateMemberRole/non-owner_cannot_update_member_role (0.00s)
+=== RUN   TestRemoveInvitation
+=== RUN   TestRemoveInvitation/co-owner_can_remove_another_accepted_owner
+=== RUN   TestRemoveInvitation/sole_active_owner_can_cancel_a_pending_owner_invitation
+=== RUN   TestRemoveInvitation/returns_400_when_target_user_is_not_in_project_or_already_exited
+=== RUN   TestRemoveInvitation/returns_400_when_target_user_is_not_in_project_or_already_exited/missing_member
+=== RUN   TestRemoveInvitation/returns_400_when_target_user_is_not_in_project_or_already_exited/exited_member
+=== RUN   TestRemoveInvitation/returns_400_when_concurrent_removal_leaves_target_as_the_last_owner
+=== RUN   TestRemoveInvitation/owner_cannot_remove_themselves_via_remove_invitation
+--- PASS: TestRemoveInvitation (0.00s)
+    --- PASS: TestRemoveInvitation/co-owner_can_remove_another_accepted_owner (0.00s)
+    --- PASS: TestRemoveInvitation/sole_active_owner_can_cancel_a_pending_owner_invitation (0.00s)
+    --- PASS: TestRemoveInvitation/returns_400_when_target_user_is_not_in_project_or_already_exited (0.00s)
+        --- PASS: TestRemoveInvitation/returns_400_when_target_user_is_not_in_project_or_already_exited/missing_member (0.00s)
+        --- PASS: TestRemoveInvitation/returns_400_when_target_user_is_not_in_project_or_already_exited/exited_member (0.00s)
+    --- PASS: TestRemoveInvitation/returns_400_when_concurrent_removal_leaves_target_as_the_last_owner (0.00s)
+    --- PASS: TestRemoveInvitation/owner_cannot_remove_themselves_via_remove_invitation (0.00s)
+=== RUN   TestCreateUser
+=== RUN   TestCreateUser/successfully
+=== RUN   TestCreateUser/bcrypt_failure_returns_server_error
+--- PASS: TestCreateUser (0.16s)
+    --- PASS: TestCreateUser/successfully (0.16s)
+    --- PASS: TestCreateUser/bcrypt_failure_returns_server_error (0.00s)
+=== RUN   TestUpdateUser
+=== RUN   TestUpdateUser/Successful_update_details
+--- PASS: TestUpdateUser (0.00s)
+    --- PASS: TestUpdateUser/Successful_update_details (0.00s)
+=== RUN   TestGetUser
+=== RUN   TestGetUser/Successfully_retrieve_user
+--- PASS: TestGetUser (0.00s)
+    --- PASS: TestGetUser/Successfully_retrieve_user (0.00s)
+=== RUN   TestFetchUsers
+=== RUN   TestFetchUsers/Successfully_retrieve_users_by_admin
+=== RUN   TestFetchUsers/Non-admin_tries_to_retrieve_users
+--- PASS: TestFetchUsers (0.00s)
+    --- PASS: TestFetchUsers/Successfully_retrieve_users_by_admin (0.00s)
+    --- PASS: TestFetchUsers/Non-admin_tries_to_retrieve_users (0.00s)
+=== RUN   TestInviteUsers
+=== RUN   TestInviteUsers/Successfully_invite_users
+--- PASS: TestInviteUsers (0.00s)
+    --- PASS: TestInviteUsers/Successfully_invite_users (0.00s)
+=== RUN   TestLogoutUser
+=== RUN   TestLogoutUser/Successfully_logout
+--- PASS: TestLogoutUser (0.00s)
+    --- PASS: TestLogoutUser/Successfully_logout (0.00s)
+=== RUN   TestLoginUser
+=== RUN   TestLoginUser/Successfully_login_user
+=== RUN   TestLoginUser/Invalid_JSON_body
+=== RUN   TestLoginUser/Missing_Username_or_Password
+=== RUN   TestLoginUser/User_not_found
+=== RUN   TestLoginUser/User_deactivated
+--- PASS: TestLoginUser (0.00s)
+    --- PASS: TestLoginUser/Successfully_login_user (0.00s)
+    --- PASS: TestLoginUser/Invalid_JSON_body (0.00s)
+    --- PASS: TestLoginUser/Missing_Username_or_Password (0.00s)
+    --- PASS: TestLoginUser/User_not_found (0.00s)
+    --- PASS: TestLoginUser/User_deactivated (0.00s)
+=== RUN   TestUpdatePassword
+=== RUN   TestUpdatePassword/Successfully_update_password
+=== RUN   TestUpdatePassword/Invalid_new_password
+--- PASS: TestUpdatePassword (0.00s)
+    --- PASS: TestUpdatePassword/Successfully_update_password (0.00s)
+    --- PASS: TestUpdatePassword/Invalid_new_password (0.00s)
+=== RUN   TestResetPassword
+=== RUN   TestResetPassword/Admin_role
+=== RUN   TestResetPassword/Non-admin_role
+=== RUN   TestResetPassword/Invalid_Request_Body
+=== RUN   TestResetPassword/Empty_Username_or_Password
+=== RUN   TestResetPassword/Admin_role_wrong_password
+--- PASS: TestResetPassword (0.00s)
+    --- PASS: TestResetPassword/Admin_role (0.00s)
+    --- PASS: TestResetPassword/Non-admin_role (0.00s)
+    --- PASS: TestResetPassword/Invalid_Request_Body (0.00s)
+    --- PASS: TestResetPassword/Empty_Username_or_Password (0.00s)
+    --- PASS: TestResetPassword/Admin_role_wrong_password (0.00s)
+=== RUN   TestUpdateUserState
+=== RUN   TestUpdateUserState/successfully
+=== RUN   TestUpdateUserState/failed_to_desactivate
+=== RUN   TestUpdateUserState/failed_to_authorize
+--- PASS: TestUpdateUserState (0.00s)
+    --- PASS: TestUpdateUserState/successfully (0.00s)
+    --- PASS: TestUpdateUserState/failed_to_desactivate (0.00s)
+    --- PASS: TestUpdateUserState/failed_to_authorize (0.00s)
+=== RUN   TestCreateApiToken
+=== RUN   TestCreateApiToken/Valid_Request
+--- PASS: TestCreateApiToken (0.00s)
+    --- PASS: TestCreateApiToken/Valid_Request (0.00s)
+=== RUN   TestGetApiTokens
+=== RUN   TestGetApiTokens/Valid_Request
+--- PASS: TestGetApiTokens (0.00s)
+    --- PASS: TestGetApiTokens/Valid_Request (0.00s)
+=== RUN   TestDeleteApiToken
+--- PASS: TestDeleteApiToken (0.00s)
+PASS
+ok  	github.com/litmuschaos/litmus/chaoscenter/authentication/api/handlers/rest	1.906s
+=== RUN   TestJwtMiddleware
+=== RUN   TestJwtMiddleware/Valid_Token
+=== RUN   TestJwtMiddleware/Missing_Authorization_Header
+--- PASS: TestJwtMiddleware (0.00s)
+    --- PASS: TestJwtMiddleware/Valid_Token (0.00s)
+    --- PASS: TestJwtMiddleware/Missing_Authorization_Header (0.00s)
+=== RUN   TestJwtMiddleware_SetClaimsAndCallNextHandler
+--- PASS: TestJwtMiddleware_SetClaimsAndCallNextHandler (0.00s)
+=== RUN   TestJwtMiddleware_TokenValidationFailure
+--- PASS: TestJwtMiddleware_TokenValidationFailure (0.00s)
+=== RUN   TestJwtMiddleware_Error
+--- PASS: TestJwtMiddleware_Error (0.00s)
+PASS
+ok  	github.com/litmuschaos/litmus/chaoscenter/authentication/api/middleware	1.485s
+?   	github.com/litmuschaos/litmus/chaoscenter/authentication/api/mocks	[no test files]
+?   	github.com/litmuschaos/litmus/chaoscenter/authentication/api/presenter	[no test files]
+?   	github.com/litmuschaos/litmus/chaoscenter/authentication/api/presenter/protos	[no test files]
+?   	github.com/litmuschaos/litmus/chaoscenter/authentication/api/routes	[no test files]
+?   	github.com/litmuschaos/litmus/chaoscenter/authentication/api/types	[no test files]
+=== RUN   TestGetProjectFilters
+=== RUN   TestGetProjectFilters/no_params
+=== RUN   TestGetProjectFilters/valid_createdByMe
+=== RUN   TestGetProjectFilters/valid_ascending
+=== RUN   TestGetProjectFilters/invalid_createdByMe
+=== RUN   TestGetProjectFilters/invalid_ascending
+--- PASS: TestGetProjectFilters (0.00s)
+    --- PASS: TestGetProjectFilters/no_params (0.00s)
+    --- PASS: TestGetProjectFilters/valid_createdByMe (0.00s)
+    --- PASS: TestGetProjectFilters/valid_ascending (0.00s)
+    --- PASS: TestGetProjectFilters/invalid_createdByMe (0.00s)
+    --- PASS: TestGetProjectFilters/invalid_ascending (0.00s)
+PASS
+ok  	github.com/litmuschaos/litmus/chaoscenter/authentication/api/utils	1.358s
+?   	github.com/litmuschaos/litmus/chaoscenter/authentication/pkg/authConfig	[no test files]
+?   	github.com/litmuschaos/litmus/chaoscenter/authentication/pkg/entities	[no test files]
+?   	github.com/litmuschaos/litmus/chaoscenter/authentication/pkg/misc	[no test files]
+=== RUN   TestRepository_GetProjectOwnersAndGetOwnerProjects
+--- PASS: TestRepository_GetProjectOwnersAndGetOwnerProjects (0.04s)
+=== RUN   TestRepository_AtomicLastOwnerGuard
+--- PASS: TestRepository_AtomicLastOwnerGuard (0.03s)
+=== RUN   TestRepository_ConcurrentOwnerOperations
+=== RUN   TestRepository_ConcurrentOwnerOperations/concurrent_mutual_removal_(A_removes_B_while_B_removes_A)
+=== RUN   TestRepository_ConcurrentOwnerOperations/concurrent_leave_(A_leaves_while_B_leaves)
+=== RUN   TestRepository_ConcurrentOwnerOperations/concurrent_demotion_(A_demotes_B_while_B_demotes_A)
+=== RUN   TestRepository_ConcurrentOwnerOperations/concurrent_leave_and_demotion_(A_leaves_while_B_demotes_B)
+=== RUN   TestRepository_ConcurrentOwnerOperations/concurrent_leave_and_removal_(A_leaves_while_B_is_removed)
+=== RUN   TestRepository_ConcurrentOwnerOperations/three_owners_leaving_simultaneously_keeps_exactly_one_active_owner
+--- PASS: TestRepository_ConcurrentOwnerOperations (0.57s)
+    --- PASS: TestRepository_ConcurrentOwnerOperations/concurrent_mutual_removal_(A_removes_B_while_B_removes_A) (0.09s)
+    --- PASS: TestRepository_ConcurrentOwnerOperations/concurrent_leave_(A_leaves_while_B_leaves) (0.09s)
+    --- PASS: TestRepository_ConcurrentOwnerOperations/concurrent_demotion_(A_demotes_B_while_B_demotes_A) (0.07s)
+    --- PASS: TestRepository_ConcurrentOwnerOperations/concurrent_leave_and_demotion_(A_leaves_while_B_demotes_B) (0.08s)
+    --- PASS: TestRepository_ConcurrentOwnerOperations/concurrent_leave_and_removal_(A_leaves_while_B_is_removed) (0.08s)
+    --- PASS: TestRepository_ConcurrentOwnerOperations/three_owners_leaving_simultaneously_keeps_exactly_one_active_owner (0.16s)
+PASS
+ok  	github.com/litmuschaos/litmus/chaoscenter/authentication/pkg/project	2.110s
+?   	github.com/litmuschaos/litmus/chaoscenter/authentication/pkg/services	[no test files]
+?   	github.com/litmuschaos/litmus/chaoscenter/authentication/pkg/session	[no test files]
+?   	github.com/litmuschaos/litmus/chaoscenter/authentication/pkg/user	[no test files]
+=== RUN   FuzzSanitizeString
+--- PASS: FuzzSanitizeString (0.00s)
+PASS
+ok  	github.com/litmuschaos/litmus/chaoscenter/authentication/pkg/utils	1.371s
+?   	github.com/litmuschaos/litmus/chaoscenter/authentication/pkg/validations	[no test files]

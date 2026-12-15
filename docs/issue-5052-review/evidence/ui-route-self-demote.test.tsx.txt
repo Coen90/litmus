@@ -1,0 +1,100 @@
+import React from 'react';
+import '@testing-library/jest-dom';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter, Route, useLocation } from 'react-router-dom';
+import { AppStoreContext, useAppStore } from '@context';
+import { StringsContext } from '@strings';
+import UpdateMemberRoleController from '@controllers/UpdateMemberRole';
+import { getUserDetails, setUserDetails } from '@utils';
+
+jest.mock('@harnessio/uicore', () => ({
+  ...jest.requireActual('@harnessio/uicore'),
+  useToaster: () => ({ showSuccess: jest.fn(), showError: jest.fn() })
+}));
+
+const account = 'test-account';
+const user = 'test-owner';
+const root = `/account/${account}`;
+const projectA = 'project-a';
+const projectB = 'project-b';
+const directUrl = `${root}/project/${projectB}/setup/members`;
+const fetchOriginal = global.fetch;
+
+function Status() {
+  const { pathname } = useLocation();
+  const { projectID, projectRole } = useAppStore();
+  return <output data-testid="status">{JSON.stringify({ pathname, projectID, projectRole })}</output>;
+}
+
+function App() {
+  const [details, setDetails] = React.useState({ projectID: projectA, projectRole: 'Owner' });
+  return (
+    <AppStoreContext.Provider value={{
+      ...details,
+      renderUrl: root,
+      currentUserInfo: { ID: user, username: user, userRole: 'user' },
+      updateAppStore: next => setDetails(previous => ({
+        projectID: next.projectID ?? previous.projectID,
+        projectRole: next.projectRole ?? previous.projectRole
+      }))
+    }}>
+      <Status />
+      <Route path="/account/:accountID/project/:projectID/setup/members">
+        <UpdateMemberRoleController
+          userID={user}
+          username={user}
+          currentRole="Owner"
+          handleClose={() => {}}
+          getMembersRefetch={async () => { throw new Error('Unexpected member refetch during self-demotion'); }}
+        />
+      </Route>
+    </AppStoreContext.Provider>
+  );
+}
+
+afterEach(() => {
+  global.fetch = fetchOriginal;
+  localStorage.clear();
+});
+
+test('self-demotion posts to the URL project but redirects to the previously selected project', async () => {
+  setUserDetails({ projectID: projectA, projectRole: 'Owner' });
+  const mockFetch = jest.fn(async (_url: string, _options: RequestInit) => ({
+    ok: true,
+    headers: { get: () => 'application/json' },
+    json: async () => ({ message: 'updated' })
+  }));
+  global.fetch = mockFetch as unknown as typeof fetch;
+  const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <StringsContext.Provider value={{ data: {} as never, getString: key => key }}>
+        <MemoryRouter initialEntries={[directUrl]}>
+          <App />
+        </MemoryRouter>
+      </StringsContext.Provider>
+    </QueryClientProvider>
+  );
+  const exposedState = () => JSON.parse(screen.getByTestId('status').textContent ?? '');
+  const before = exposedState();
+  expect(before).toEqual({ pathname: directUrl, projectID: projectA, projectRole: 'Owner' });
+  fireEvent.click(screen.getByText('owner'));
+  fireEvent.click(await screen.findByText('Editor'));
+  fireEvent.click(screen.getByRole('button', { name: 'confirm' }));
+  await waitFor(() => expect(exposedState()).toEqual({
+    pathname: `${root}/project/${projectA}/dashboard`,
+    projectID: projectA,
+    projectRole: 'Editor'
+  }));
+  const [[url, options]] = mockFetch.mock.calls;
+  const request = { method: options.method, path: url, body: JSON.parse(String(options.body)) };
+  expect(request).toEqual({
+    method: 'POST',
+    path: '/auth/update_member_role',
+    body: { projectID: projectB, userID: user, role: 'Editor' }
+  });
+  const { projectID, projectRole } = getUserDetails();
+  expect({ projectID, projectRole }).toEqual({ projectID: projectA, projectRole: 'Editor' });
+  console.info(JSON.stringify({ before, request, after: exposedState(), stored: { projectID, projectRole } }));
+});

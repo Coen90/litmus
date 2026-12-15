@@ -1,0 +1,8 @@
+Checked-in auth files:       53
+Before regeneration: useUpdateMemberRoleMutation hook present, ProjectMember schema present
+- Generating spec for: auth
+✔ Generated spec for: auth
+Generated auth files:       31
+absent src/api/auth/hooks/useUpdateMemberRoleMutation.ts
+absent src/api/auth/schemas/ProjectMember.ts
+role hook export absent

@@ -1,0 +1,56 @@
+------------------------------------------  log
+  console.info
+    {"variant":"master","role":"Owner","initialState":"absent","stage":"mounted","state":"absent","ownerHeading":"Your Projects (1)","joinedHeading":"Projects Joined (0)","pendingHeading":"Invitations (0)","cachedInvitedProjectMembers":0,"calls":{"owner":1,"joined":1,"pending":1,"accept":0,"summary":1}}
+
+      at Object.snapshot (src/ui-owner-invite.test.tsx:131:13)
+
+  console.info
+    {"variant":"master","role":"Owner","initialState":"absent","stage":"invited","state":"pending","ownerHeading":"Your Projects (1)","joinedHeading":"Projects Joined (0)","pendingHeading":"Invitations (1)","cachedInvitedProjectMembers":0,"calls":{"owner":1,"joined":1,"pending":2,"accept":0,"summary":1}}
+
+      at Object.snapshot (src/ui-owner-invite.test.tsx:131:13)
+
+  console.info
+    {"variant":"master","role":"Owner","initialState":"absent","stage":"accepted without remount","state":"accepted","ownerHeading":"Your Projects (1)","joinedHeading":"Projects Joined (0)","pendingHeading":"Invitations (0)","cachedInvitedProjectMembers":0,"calls":{"owner":1,"joined":2,"pending":3,"accept":1,"summary":2}}
+
+      at Object.snapshot (src/ui-owner-invite.test.tsx:131:13)
+
+  console.info
+    {"variant":"master","role":"Owner","initialState":"absent","stage":"remounted","state":"accepted","ownerHeading":"Your Projects (2)","joinedHeading":"Projects Joined (0)","pendingHeading":"Invitations (0)","cachedInvitedProjectMembers":2,"calls":{"owner":2,"joined":3,"pending":4,"accept":1,"summary":3}}
+
+      at Object.snapshot (src/ui-owner-invite.test.tsx:131:13)
+
+  console.info
+    {"variant":"master","role":"Owner","initialState":"pending","stage":"mounted with pending invite","state":"pending","ownerHeading":"Your Projects (2)","joinedHeading":"Projects Joined (0)","pendingHeading":"Invitations (1)","cachedInvitedProjectMembers":1,"calls":{"owner":1,"joined":1,"pending":1,"accept":0,"summary":1}}
+
+      at Object.snapshot (src/ui-owner-invite.test.tsx:131:13)
+
+  console.info
+    {"variant":"master","role":"Owner","initialState":"pending","stage":"accepted without remount","state":"accepted","ownerHeading":"Your Projects (2)","joinedHeading":"Projects Joined (0)","pendingHeading":"Invitations (0)","cachedInvitedProjectMembers":1,"calls":{"owner":1,"joined":2,"pending":2,"accept":1,"summary":2}}
+
+      at Object.snapshot (src/ui-owner-invite.test.tsx:131:13)
+
+  console.info
+    {"variant":"master","role":"Owner","initialState":"pending","stage":"remounted","state":"accepted","ownerHeading":"Your Projects (2)","joinedHeading":"Projects Joined (0)","pendingHeading":"Invitations (0)","cachedInvitedProjectMembers":2,"calls":{"owner":2,"joined":3,"pending":3,"accept":1,"summary":3}}
+
+      at Object.snapshot (src/ui-owner-invite.test.tsx:131:13)
+
+  console.info
+    {"variant":"master","role":"Editor","initialState":"pending","stage":"mounted with pending invite","state":"pending","ownerHeading":"Your Projects (1)","joinedHeading":"Projects Joined (0)","pendingHeading":"Invitations (1)","cachedInvitedProjectMembers":0,"calls":{"owner":1,"joined":1,"pending":1,"accept":0,"summary":1}}
+
+      at Object.snapshot (src/ui-owner-invite.test.tsx:131:13)
+
+  console.info
+    {"variant":"master","role":"Editor","initialState":"pending","stage":"accepted without remount","state":"accepted","ownerHeading":"Your Projects (1)","joinedHeading":"Projects Joined (1)","pendingHeading":"Invitations (0)","cachedInvitedProjectMembers":0,"calls":{"owner":1,"joined":2,"pending":2,"accept":1,"summary":2}}
+
+      at Object.snapshot (src/ui-owner-invite.test.tsx:131:13)
+
+PASS src/ui-owner-invite.test.tsx (5.507 s)
+  ✓ Owner invite arrives after initial render and the owned project appears only after remount (123 ms)
+  ✓ Owner invite is already pending on cold load and membership is stale until remount (65 ms)
+  ✓ Editor invite refreshes Projects Joined immediately (43 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        5.773 s, estimated 9 s
+Ran all test suites within paths "src/ui-owner-invite.test.tsx".

@@ -1,0 +1,202 @@
+import React from 'react';
+import '@testing-library/jest-dom';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
+import AccountSettingsOverviewProjects from '@controllers/AccountSettingsOverviewProjects';
+import { AppStoreContext } from '@context';
+import { StringsContext } from '@strings';
+import { useGetUserWithProjectQuery } from '@api/auth';
+
+const variant = process.env.LITMUS_QA_VARIANT;
+if (variant !== 'master' && variant !== 'feature') throw new Error('Set LITMUS_QA_VARIANT to master or feature');
+
+const paths = {
+  owner: '/auth/get_owner_projects',
+  joined: '/auth/list_invitations_with_filters/Accepted',
+  pending: '/auth/list_invitations_with_filters/Pending',
+  accept: '/auth/accept_invitation',
+  summary: '/auth/get_user_with_project/invitee'
+};
+const projectName = 'Invited QA project';
+const userID = 'invitee-id';
+const projectID = 'invited-project';
+const updatedAt = 1700000000000;
+const invitation = { projectID, projectName, projectOwner: { name: 'Inviter' } };
+const ownerMember = { userID: 'inviter-id', name: 'Inviter', role: 'Owner', invitation: 'Accepted' };
+const ownedProject = {
+  projectID: 'existing-project', name: 'Existing QA project', updatedAt,
+  members: [{ ...ownerMember, userID, name: 'Invitee' }]
+};
+type Role = 'Owner' | 'Editor';
+type State = 'absent' | 'pending' | 'accepted';
+const originalFetch = global.fetch;
+
+afterEach(() => {
+  global.fetch = originalFetch;
+});
+
+function SettingsProjects() {
+  const { refetch } = useGetUserWithProjectQuery({ username: 'invitee' });
+  return <AccountSettingsOverviewProjects getUserWithProjectsRefetch={refetch} />;
+}
+
+function arrange(role: Role, initialState: State) {
+  let state: State = initialState;
+  const requests: string[] = [];
+  const currentMember = { userID, name: 'Invitee', role, invitation: 'Accepted' };
+  const mockTransport = jest.fn(async (input: string, init?: RequestInit) => {
+    const url = String(input);
+    requests.push(url);
+    let json: unknown;
+    switch (url) {
+      case paths.accept:
+        expect(init?.method).toBe('POST');
+        expect(JSON.parse(String(init?.body))).toEqual({ projectID, userID });
+        expect(state).toBe('pending');
+        state = 'accepted';
+        json = { message: 'Invitation accepted' };
+        break;
+      case paths.owner: {
+        const isInOwnerResponse = role === 'Owner' && (state === 'accepted' || (variant === 'master' && state === 'pending'));
+        json = {
+          data: isInOwnerResponse
+            ? [
+                ownedProject,
+                { projectID, name: projectName, updatedAt, members: state === 'accepted' ? [ownerMember, currentMember] : [ownerMember] }
+              ]
+            : [ownedProject]
+        };
+        break;
+      }
+      case paths.joined:
+        json = { data: state === 'accepted' && role === 'Editor' ? [{ ...invitation, invitationRole: role }] : [] };
+        break;
+      case paths.pending:
+        json = { data: state === 'pending' ? [invitation] : [] };
+        break;
+      case paths.summary:
+        json = { data: { projects: state === 'accepted' ? [ownedProject, { projectID, name: projectName }] : [ownedProject] } };
+        break;
+      default:
+        throw new Error('Unexpected local mock transport request ' + url);
+    }
+    return { ok: true, headers: { get: () => 'application/json' }, json: async () => json } as unknown as Response;
+  });
+  global.fetch = mockTransport as unknown as typeof fetch;
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } } });
+  const renderScreen = (key: string) =>
+    render(
+      <QueryClientProvider client={client}>
+        <AppStoreContext.Provider
+          value={{ currentUserInfo: { ID: userID, username: 'invitee', userRole: 'user' }, updateAppStore: () => {} }}
+        >
+          <StringsContext.Provider value={{
+            data: {} as never,
+            getString: key => ({
+              projectCreatedByYou: 'Your Projects',
+              projectsJoined: 'Projects Joined',
+              invitations: 'Invitations',
+              acceptInvitation: 'Accept Invitation'
+            } as Record<string, string>)[key] ?? key
+          }}>
+            <MemoryRouter>
+              <SettingsProjects key={key} />
+            </MemoryRouter>
+          </StringsContext.Provider>
+        </AppStoreContext.Provider>
+      </QueryClientProvider>
+    );
+  const calls = () => Object.fromEntries(Object.entries(paths).map(([key, url]) => [key, requests.filter(x => x === url).length]));
+  const cachedMembers = () => client.getQueryData<{ data: { projectID: string; members: unknown[] }[] }>(['getOwnerProjects'])
+    ?.data.find(p => p.projectID === projectID)?.members.length ?? 0;
+  const deliverWhileMounted = async () => {
+    expect(state).toBe('absent');
+    state = 'pending';
+    await act(async () => {
+      // Use the same production query function as the 10-second invitation polling.
+      await client.refetchQueries(['listInvitations', 'Pending'], { exact: true });
+    });
+  };
+  const snapshot = (stage: string) => {
+    const heading = (name: string) => screen.getByText(new RegExp('^' + name + ' \\(\\d+\\)$')).textContent;
+    const data = {
+      variant, role, initialState, stage, state,
+      ownerHeading: heading('Your Projects'),
+      joinedHeading: heading('Projects Joined'),
+      pendingHeading: heading('Invitations'),
+      cachedInvitedProjectMembers: cachedMembers(),
+      calls: calls()
+    };
+    console.info(JSON.stringify(data));
+    return data;
+  };
+  const accept = async () => {
+    const before = calls();
+    fireEvent.click(await screen.findByRole('button', { name: 'Accept Invitation' }));
+    await screen.findByText('Invitations (0)');
+    await waitFor(() => {
+      expect(calls()).toEqual({
+        ...before, accept: before.accept + 1, joined: before.joined + 1, pending: before.pending + 1, summary: before.summary + 1
+      });
+      expect(client.isFetching()).toBe(0);
+    });
+  };
+  return { client, renderScreen, deliverWhileMounted, calls, snapshot, accept, cachedMembers };
+}
+
+test('Owner invite arrives after initial render and the owned project appears only after remount', async () => {
+  const fixture = arrange('Owner', 'absent');
+  const first = fixture.renderScreen('first');
+  await screen.findByText('Existing QA project');
+  await screen.findByText('Invitations (0)');
+  fixture.snapshot('mounted');
+  await fixture.deliverWhileMounted();
+  await screen.findByText('Invitations (1)');
+  expect(screen.getByText('Your Projects (1)')).toBeVisible();
+  fixture.snapshot('invited');
+  await fixture.accept();
+  expect(screen.getByText('Your Projects (1)')).toBeVisible();
+  expect(screen.queryByText(projectName)).not.toBeInTheDocument();
+  fixture.snapshot('accepted without remount');
+  first.unmount();
+  fixture.renderScreen('remount');
+  expect(await screen.findByText('Your Projects (2)')).toBeVisible();
+  expect(screen.getByText(projectName)).toBeVisible();
+  expect(fixture.cachedMembers()).toBe(2);
+  fixture.snapshot('remounted');
+});
+
+test('Owner invite is already pending on cold load and membership is stale until remount', async () => {
+  const fixture = arrange('Owner', 'pending');
+  const first = fixture.renderScreen('first');
+  await screen.findByText('Existing QA project');
+  await screen.findByText('Invitations (1)');
+  const initialOwnerCount = variant === 'master' ? 2 : 1;
+  const initialCachedMembers = variant === 'master' ? 1 : 0;
+  expect(screen.getByText(`Your Projects (${initialOwnerCount})`)).toBeVisible();
+  expect(fixture.cachedMembers()).toBe(initialCachedMembers);
+  fixture.snapshot('mounted with pending invite');
+  await fixture.accept();
+  expect(screen.getByText(`Your Projects (${initialOwnerCount})`)).toBeVisible();
+  expect(fixture.cachedMembers()).toBe(initialCachedMembers);
+  fixture.snapshot('accepted without remount');
+  first.unmount();
+  fixture.renderScreen('remount');
+  expect(await screen.findByText('Your Projects (2)')).toBeVisible();
+  await waitFor(() => expect(fixture.cachedMembers()).toBe(2));
+  fixture.snapshot('remounted');
+});
+
+test('Editor invite refreshes Projects Joined immediately', async () => {
+  const fixture = arrange('Editor', 'pending');
+  fixture.renderScreen('first');
+  await screen.findByText('Existing QA project');
+  await screen.findByText('Invitations (1)');
+  fixture.snapshot('mounted with pending invite');
+  await fixture.accept();
+  expect(screen.getByText('Projects Joined (1)')).toBeVisible();
+  expect(screen.getByText(projectName)).toBeVisible();
+  expect(screen.getByText('Your Projects (1)')).toBeVisible();
+  fixture.snapshot('accepted without remount');
+});

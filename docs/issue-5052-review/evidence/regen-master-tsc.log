@@ -1,0 +1,96 @@
+src/components/ProjectCard/ProjectCard.tsx(7,15): error TS2305: Module '"@api/auth"' has no exported member 'Project'.
+src/components/ProjectCard/ProjectCard.tsx(22,43): error TS7006: Parameter 'member' implicitly has an 'any' type.
+src/components/ProjectCard/ProjectCard.tsx(30,44): error TS7006: Parameter 'member' implicitly has an 'any' type.
+src/components/ProjectDashboardCardContainer/ProjectDashboardCardContainer.tsx(7,34): error TS2305: Module '"@api/auth"' has no exported member 'Project'.
+src/components/ProjectDashboardCardContainer/ProjectDashboardCardContainer.tsx(31,47): error TS7006: Parameter 'member' implicitly has an 'any' type.
+src/components/SettingsWrapper/SettingsWrapper.tsx(10,15): error TS2724: '"@api/auth"' has no exported member named 'User'. Did you mean 'users'?
+src/controllers/AccountDetailsChange/AccountDetailsChange.tsx(5,10): error TS2724: '"@api/auth"' has no exported member named 'User'. Did you mean 'users'?
+src/controllers/AccountDetailsChange/AccountDetailsChange.tsx(24,21): error TS2571: Object is of type 'unknown'.
+src/controllers/AccountPasswordChange/AccountPasswordChange.tsx(25,24): error TS2571: Object is of type 'unknown'.
+src/controllers/AccountSettingsOverview/AccountSettingsOverview.tsx(24,31): error TS2571: Object is of type 'unknown'.
+src/controllers/AccountSettingsOverview/AccountSettingsOverview.tsx(24,60): error TS7006: Parameter 'project' implicitly has an 'any' type.
+src/controllers/AccountSettingsOverview/AccountSettingsOverview.tsx(25,30): error TS2571: Object is of type 'unknown'.
+src/controllers/AccountSettingsOverview/AccountSettingsOverview.tsx(26,5): error TS7006: Parameter 'project' implicitly has an 'any' type.
+src/controllers/AccountSettingsOverview/AccountSettingsOverview.tsx(28,29): error TS7006: Parameter 'member' implicitly has an 'any' type.
+src/controllers/AccountSettingsOverviewProjects/AccountSettingsOverviewProjects.tsx(52,22): error TS2571: Object is of type 'unknown'.
+src/controllers/AccountSettingsUserManagement/AccountSettingsUserManagement.tsx(5,10): error TS2724: '"@api/auth"' has no exported member named 'User'. Did you mean 'users'?
+src/controllers/AccountSettingsUserManagement/AccountSettingsUserManagement.tsx(43,12): error TS2571: Object is of type 'unknown'.
+src/controllers/AccountSettingsUserManagement/AccountSettingsUserManagement.tsx(43,24): error TS7006: Parameter 'user' implicitly has an 'any' type.
+src/controllers/ActiveProjectMemberList/ActiveProjectMembers.tsx(15,44): error TS2571: Object is of type 'unknown'.
+src/controllers/APITokens/APITokens.tsx(24,19): error TS2571: Object is of type 'unknown'.
+src/controllers/APITokens/APITokens.tsx(27,27): error TS2571: Object is of type 'unknown'.
+src/controllers/CreateNewToken/CreateNewToken.tsx(4,10): error TS2305: Module '"@api/auth"' has no exported member 'ErrorModel'.
+src/controllers/CreateNewToken/CreateNewToken.tsx(4,22): error TS2724: '"@api/auth"' has no exported member named 'GetApiTokensResponse'. Did you mean 'GetApiTokensOkResponse'?
+src/controllers/CreateNewUser/CreateNewUser.tsx(5,33): error TS2724: '"@api/auth"' has no exported member named 'Users'. Did you mean 'users'?
+src/controllers/CreateNewUser/CreateNewUser.tsx(26,67): error TS2571: Object is of type 'unknown'.
+src/controllers/CreateNewUser/CreateNewUser.tsx(29,19): error TS2571: Object is of type 'unknown'.
+src/controllers/DeleteApiToken/DeleteApiToken.tsx(3,10): error TS2305: Module '"@api/auth"' has no exported member 'ErrorModel'.
+src/controllers/DeleteApiToken/DeleteApiToken.tsx(3,22): error TS2724: '"@api/auth"' has no exported member named 'GetApiTokensResponse'. Did you mean 'GetApiTokensOkResponse'?
+src/controllers/EnableDisableUser/EnableDisableUser.tsx(5,10): error TS2724: '"@api/auth"' has no exported member named 'Users'. Did you mean 'users'?
+src/controllers/EnableDisableUser/EnableDisableUser.tsx(25,21): error TS2571: Object is of type 'unknown'.
+src/controllers/InviteNewMembers/helper.ts(1,15): error TS2724: '"@api/auth"' has no exported member named 'User'. Did you mean 'users'?
+src/controllers/InviteNewMembers/InviteNewMembers.tsx(5,41): error TS2724: '"@api/auth"' has no exported member named 'User'. Did you mean 'users'?
+src/controllers/InviteNewMembers/InviteNewMembers.tsx(35,10): error TS2571: Object is of type 'unknown'.
+src/controllers/InviteNewMembers/InviteNewMembers.tsx(36,12): error TS2571: Object is of type 'unknown'.
+src/controllers/InviteNewMembers/InviteNewMembers.tsx(36,29): error TS7006: Parameter 'user' implicitly has an 'any' type.
+src/controllers/Login/LoginPage.tsx(49,19): error TS2571: Object is of type 'unknown'.
+src/controllers/Login/LoginPage.tsx(54,13): error TS2571: Object is of type 'unknown'.
+src/controllers/Login/LoginPage.tsx(55,26): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'Partial<Omit<UserDetailsProps, "accountID" | "accountRole">>'.
+src/controllers/Login/LoginPage.tsx(73,27): error TS2571: Object is of type 'unknown'.
+src/controllers/Login/LoginPage.tsx(75,13): error TS2571: Object is of type 'unknown'.
+src/controllers/PasswordReset/PasswordReset.tsx(30,24): error TS2571: Object is of type 'unknown'.
+src/controllers/PasswordReset/PasswordReset.tsx(31,37): error TS2571: Object is of type 'unknown'.
+src/controllers/PasswordReset/PasswordReset.tsx(32,69): error TS2571: Object is of type 'unknown'.
+src/controllers/PasswordReset/PasswordReset.tsx(34,33): error TS2571: Object is of type 'unknown'.
+src/controllers/PendingProjectMemberList/PendingProjectMembers.tsx(16,23): error TS2571: Object is of type 'unknown'.
+src/controllers/ProjectDashboard/ProjectDashboard.tsx(50,20): error TS2571: Object is of type 'unknown'.
+src/controllers/ProjectDashboard/ProjectDashboard.tsx(51,33): error TS2571: Object is of type 'unknown'.
+src/controllers/ProjectDashboardCardMenu/ProjectDashboardCardMenu.tsx(4,34): error TS2724: '"@api/auth"' has no exported member named 'useDeleteProjectMutation'. Did you mean 'useLeaveProjectMutation'?
+src/controllers/ProjectSelector/ProjectSelector.tsx(19,24): error TS2571: Object is of type 'unknown'.
+src/controllers/ProjectSelector/ProjectSelector.tsx(25,54): error TS2571: Object is of type 'unknown'.
+src/controllers/ProjectSelectorList/ProjectSelectorList.tsx(12,10): error TS2571: Object is of type 'unknown'.
+src/controllers/ProjectSelectorList/ProjectSelectorList.tsx(13,12): error TS2571: Object is of type 'unknown'.
+src/controllers/ProjectSelectorList/ProjectSelectorList.tsx(13,46): error TS7006: Parameter 'project' implicitly has an 'any' type.
+src/controllers/ProjectSelectorList/ProjectSelectorList.tsx(24,22): error TS2571: Object is of type 'unknown'.
+src/controllers/RemoveMember/RemoveMember.tsx(24,21): error TS2571: Object is of type 'unknown'.
+src/controllers/UpdateProjectName/UpdateProjectName.tsx(26,21): error TS2571: Object is of type 'unknown'.
+src/views/AccountDetailsChange/AccountDetailsChange.tsx(9,68): error TS2724: '"@api/auth"' has no exported member named 'User'. Did you mean 'users'?
+src/views/AccountPasswordChange/AccountPasswordChange.tsx(9,15): error TS2305: Module '"@api/auth"' has no exported member 'ResponseMessageResponse'.
+src/views/AccountPasswordChange/AccountPasswordChange.tsx(62,37): error TS2571: Object is of type 'unknown'.
+src/views/AccountSettings/AccountSettings.tsx(13,15): error TS2724: '"@api/auth"' has no exported member named 'User'. Did you mean 'users'?
+src/views/AccountSettingsOverview/AccountSettingsOverview.tsx(38,20): error TS2571: Object is of type 'unknown'.
+src/views/AccountSettingsUserManagement/AccountSettingsUserManagement.tsx(20,15): error TS2724: '"@api/auth"' has no exported member named 'User'. Did you mean 'users'?
+src/views/AccountSettingsUserManagement/AccountSettingsUserManagement.tsx(20,21): error TS2724: '"@api/auth"' has no exported member named 'Users'. Did you mean 'users'?
+src/views/ApiTokens/ApiTokens.tsx(8,15): error TS2305: Module '"@api/auth"' has no exported member 'ApiToken'.
+src/views/ApiTokens/ApiTokens.tsx(8,25): error TS2305: Module '"@api/auth"' has no exported member 'ErrorModel'.
+src/views/ApiTokens/ApiTokens.tsx(8,37): error TS2724: '"@api/auth"' has no exported member named 'GetApiTokensResponse'. Did you mean 'GetApiTokensOkResponse'?
+src/views/CreateNewToken/CreateNewToken.tsx(8,44): error TS2724: '"@api/auth"' has no exported member named 'CreateApiTokenResponse'. Did you mean 'CreateApiTokenOkResponse'?
+src/views/CreateNewToken/CreateNewToken.tsx(8,68): error TS2305: Module '"@api/auth"' has no exported member 'ErrorModel'.
+src/views/CreateNewUser/CreateNewUser.tsx(8,40): error TS2724: '"@api/auth"' has no exported member named 'User'. Did you mean 'users'?
+src/views/InviteNewMembers/InviteNewMembers.tsx(7,48): error TS2724: '"@api/auth"' has no exported member named 'User'. Did you mean 'users'?
+src/views/InviteNewMembers/InviteUsersTable.tsx(16,43): error TS2724: '"@api/auth"' has no exported member named 'User'. Did you mean 'users'?
+src/views/Login/LoginPage.tsx(9,15): error TS2305: Module '"@api/auth"' has no exported member 'ErrorModel'.
+src/views/Login/LoginPage.tsx(9,47): error TS2724: '"@api/auth"' has no exported member named 'LoginResponse'. Did you mean 'LoginOkResponse'?
+src/views/Login/LoginPage.tsx(75,8): error TS2571: Object is of type 'unknown'.
+src/views/PasswordReset/PasswordReset.tsx(10,10): error TS2724: '"@api/auth"' has no exported member named 'User'. Did you mean 'users'?
+src/views/PasswordReset/PasswordReset.tsx(10,45): error TS2305: Module '"@api/auth"' has no exported member 'ResponseMessageResponse'.
+src/views/ProjectDashboard/ProjectDashboard.tsx(5,34): error TS2305: Module '"@api/auth"' has no exported member 'Project'.
+src/views/ProjectDashboardCardMenu/ProjectDashboardCardMenu.tsx(7,10): error TS2724: '"@api/auth"' has no exported member named 'DeleteProjectMutationProps'. Did you mean 'LeaveProjectMutationProps'?
+src/views/ProjectDashboardCardMenu/ProjectDashboardCardMenu.tsx(7,38): error TS2724: '"@api/auth"' has no exported member named 'DeleteProjectOkResponse'. Did you mean 'LeaveProjectOkResponse'?
+src/views/ProjectInvitations/ProjectInvitations.tsx(17,3): error TS2305: Module '"@api/auth"' has no exported member 'GetInvitationResponse'.
+src/views/ProjectInvitations/ProjectInvitations.tsx(178,38): error TS2571: Object is of type 'unknown'.
+src/views/ProjectInvitations/ProjectInvitations.tsx(184,24): error TS2571: Object is of type 'unknown'.
+src/views/ProjectInvitations/ProjectInvitations.tsx(188,10): error TS2571: Object is of type 'unknown'.
+src/views/ProjectInvitations/ProjectInvitations.tsx(190,26): error TS2571: Object is of type 'unknown'.
+src/views/ProjectMembers/ActiveMembersListColumns.tsx(7,10): error TS2305: Module '"@api/auth"' has no exported member 'ProjectMember'.
+src/views/ProjectMembers/ActiveMembersTable.tsx(8,44): error TS2305: Module '"@api/auth"' has no exported member 'ProjectMember'.
+src/views/ProjectMembers/PendingMembersTable.tsx(20,3): error TS2305: Module '"@api/auth"' has no exported member 'ProjectMember'.
+src/views/ProjectSelector/ProjectSelector.tsx(9,15): error TS2305: Module '"@api/auth"' has no exported member 'Project'.
+src/views/ProjectSelectorList/ProjectSelectorList.tsx(8,15): error TS2305: Module '"@api/auth"' has no exported member 'Project'.
+src/views/ProjectsJoined/ProjectsJoined.tsx(10,15): error TS2305: Module '"@api/auth"' has no exported member 'GetInvitationResponse'.
+src/views/ProjectsJoined/ProjectsJoined.tsx(132,41): error TS2571: Object is of type 'unknown'.
+src/views/ProjectsJoined/ProjectsJoined.tsx(138,24): error TS2571: Object is of type 'unknown'.
+src/views/ProjectsJoined/ProjectsJoined.tsx(142,10): error TS2571: Object is of type 'unknown'.
+src/views/ProjectsJoined/ProjectsJoined.tsx(144,23): error TS2571: Object is of type 'unknown'.
+src/views/UserCreatedProjects/UserCreatedProjects.tsx(10,43): error TS2305: Module '"@api/auth"' has no exported member 'Project'.
+src/views/UserCreatedProjects/UserCreatedProjects.tsx(71,36): error TS7006: Parameter 'member' implicitly has an 'any' type.

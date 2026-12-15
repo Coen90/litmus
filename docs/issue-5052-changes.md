@@ -1,5 +1,7 @@
 # LitmusChaos #5052 변경 사항 정리 및 다른 PC 인수인계
 
+> **수정 필요** · 아래는 `42833c625`에서 구현한 기능 및 기본 검증 기록이다. [최종 리뷰와 master 비교](issue-5052-review/README.md)에서 High 3건, Medium 4건, Low 1건을 확인했다. 추가 검증 5건이 양쪽에서 실패했다. 수정과 재검증 후 PR 초안을 갱신한다.
+
 2026-12-15 기준 · [원본 이슈 #5052](https://github.com/litmuschaos/litmus/issues/5052) · [Coen90 코멘트](https://github.com/litmuschaos/litmus/issues/5052#issuecomment-7688171782) · [초기 분석 문서](./issue-5052.md) · [PR 제목/본문 초안](./issue-5052-pr.md)
 
 - **구현 브랜치**: `fork/codex/fix-5052-project-owner` (기준 커밋: `origin/master` `7a7a4ebb9`)
@@ -8,7 +10,7 @@
 
 ---
 
-## 1. 다른 컴퓨터에서 이어서 확인 / PR 제출하기
+## 1. 다른 컴퓨터에서 이어서 확인하기
 
 ```bash
 # 원격지 최신화 (origin: litmuschaos/litmus, fork: Coen90/litmus)
@@ -16,27 +18,27 @@ git fetch origin
 git fetch fork
 
 # 문서 확인 (구현 브랜치에 영향 없이 바로 조회 가능)
+git show fork/codex/5052-notes:docs/issue-5052-review/README.md
 git show fork/codex/5052-notes:docs/issue-5052-changes.md
 git show fork/codex/5052-notes:docs/issue-5052-pr.md
 
-# 구현 브랜치 체크아웃
-git switch -c codex/fix-5052-project-owner fork/codex/fix-5052-project-owner
+# 로컬 구현 브랜치가 없는 경우에만 실행한다. 기존 복제본은 인수인계 문서 1절을 따른다.
+git switch --track fork/codex/fix-5052-project-owner
 
-# PR 제출 전 최신 master 기준 리베이스 확인 (필요 시)
-git rebase origin/master
+# 원본과 변경 범위 비교
 git diff --check origin/master...HEAD
 git diff --stat origin/master...HEAD
 ```
 
 - GitHub PR 생성 경로: `Coen90/litmus:codex/fix-5052-project-owner` → `litmuschaos/litmus:master`
-- PR 제목과 본문은 [docs/issue-5052-pr.md](./issue-5052-pr.md)에서 그대로 복사해 사용할 수 있습니다.
-- `docs/issue-5052*.md` 파일들은 `codex/5052-notes`에만 두며 `codex/fix-5052-project-owner`에는 포함하지 않습니다.
+- [PR 초안](issue-5052-pr.md)에는 현재 남은 작업을 표시했습니다. 수정 후 검사 결과와 스크린샷을 갱신하세요. [별도 이슈 2건](issue-5052-review/follow-up-issues.md)은 원본에서도 재현됐습니다.
+- `docs/issue-5052*.md`와 `docs/issue-5052-review/` 자료는 `codex/5052-notes`에만 두며 `codex/fix-5052-project-owner`에는 포함하지 않습니다.
 
 ---
 
-## 2. 핵심 정책 요약
+## 2. 목표 동작과 현재 구현
 
-프로젝트의 **활성 수락 Owner(Active Accepted Owner)**를 다음 조건으로 통일하고, 모든 멤버십 변경 경로(권한 변경, 멤버 제거, 프로젝트 탈퇴)와 동시 요청에서 **최소 1명의 활성 Owner가 반드시 유지**되도록 강제합니다.
+프로젝트의 **활성 수락 Owner(Active Accepted Owner)**를 다음 조건으로 통일하고, 모든 멤버십 변경 경로(권한 변경, 멤버 제거, 프로젝트 탈퇴)와 동시 요청에서 **최소 1명의 활성 Owner를 유지**하는 것이 목표입니다. 아래 흐름은 일반적인 처리 경로입니다. [추가 검증에서 확인된 예외](issue-5052-review/README.md)를 함께 확인하세요.
 
 - **활성 수락 Owner 기준**:
   - `role == "Owner"`
@@ -100,8 +102,8 @@ flowchart TD
 - `chaoscenter/authentication/pkg/utils/errors.go`
   - `ErrLastProjectOwner` (`400`) 및 `ErrProjectMemberNotFound` (`400`)와 대응 상태 코드/설명 매핑을 추가했습니다.
 - `chaoscenter/authentication/pkg/project/repository.go`
-  - **단일 문서 원자적 가드**: `RemoveInvitation`, `UpdateInvite`(`ExitedProject`), `UpdateMemberRole`의 MongoDB `UpdateOne` 필터에 `$elemMatch` + `$or` 조건(대상이 활성 Owner가 아니거나 다른 활성 수락 Owner가 존재함)을 포함해 동시 요청 경쟁 상태(race condition)를 DB 레벨에서 차단했습니다.
-  - **실패 원인 분류**: `MatchedCount == 0` 발생 시 `classifyMembershipMutationFailure`로 `ErrProjectNotFound`, `ErrProjectMemberNotFound`, `ErrLastProjectOwner`를 정확히 구분합니다.
+  - **단일 문서 원자적 가드**: `RemoveInvitation`, `UpdateInvite`(`ExitedProject`), `UpdateMemberRole`의 MongoDB `UpdateOne` 필터에 `$elemMatch` + `$or` 조건(대상이 활성 Owner가 아니거나 다른 활성 수락 Owner가 존재함)을 포함해 기존 동시성 테스트 6종에서 마지막 Owner를 보호했습니다. 중복 데이터와 초대 상태 변경에는 추가 보완이 필요합니다.
+  - **실패 원인 분류**: `MatchedCount == 0` 발생 시 `classifyMembershipMutationFailure`로 `ErrProjectNotFound`, `ErrProjectMemberNotFound`, `ErrLastProjectOwner`를 구분합니다. 후속 조회 시점에 상태가 바뀌는 경우의 오류 분류는 보완이 필요합니다.
   - **조회 정합성 보완**:
     - `GetProjectOwners`: `isActiveAcceptedOwner` 기준으로 `deactivated_at > 0`인 비활성 Owner를 제외하고 `nil`/`0`은 포함합니다.
     - `GetOwnerProjects`: `is_removed: false`, `invitation: Accepted`, `deactivated_at: {$not: {$gt: 0}}` 조건을 명시했습니다.
@@ -129,7 +131,7 @@ flowchart TD
 ### 5.2 역할 변경 모달 및 멤버 관리 UI
 - `chaoscenter/web/src/controllers/UpdateMemberRole/UpdateMemberRole.tsx`, `chaoscenter/web/src/views/UpdateMemberRole/UpdateMemberRole.tsx`
   - 멤버 역할(`Owner`, `Editor`, `Executor`, `Viewer`) 변경 모달을 신규 구현했습니다.
-  - 본인 역할 강등 성공 시 `localStorage`와 `AppStoreContext`의 `projectRole`을 즉시 갱신하고 프로젝트 Dashboard(`paths.toDashboard()`)로 리다이렉트합니다.
+  - 본인 역할 강등 성공 시 `localStorage`와 `AppStoreContext`의 `projectRole`을 즉시 갱신하고 프로젝트 Dashboard(`paths.toDashboard()`)로 리다이렉트합니다. 직접 링크의 프로젝트가 마지막 선택과 다를 때는 이동 대상과 저장된 역할이 어긋날 수 있습니다.
   - 에러 발생 시 에러 토스트 표시 후 멤버 목록을 재조회해 UI를 최신화합니다.
 - `chaoscenter/web/src/views/ProjectMembers/ActiveMembersTable.tsx`
   - 기존 `if (data.role === 'Owner') return <></>;` 제한을 제거해 Owner 행에서도 3-dot 액션 메뉴가 표시되도록 변경했습니다.
@@ -148,7 +150,9 @@ flowchart TD
 
 ---
 
-## 6. 검증 명령 및 결과
+## 6. 구현 당시의 기본 검증 결과
+
+아래 표는 구현 과정의 기본 검증 기록입니다. 최종 리뷰에서 변경된 TypeScript 파일 20건의 ESLint와 기존 클라이언트의 타입 검사는 통과했습니다. 두 버전 모두 API 클라이언트 재생성 후 타입 검사가 실패했고, `go vet -composites=false ./...`는 기존 context 취소 경고를 보고했습니다. [추가 검증 방법과 로그](issue-5052-review/evidence/README.md)를 함께 확인하세요.
 
 ```bash
 # Backend 단위 테스트 (MongoDB 없이 CI 동일 모드)
@@ -156,9 +160,12 @@ cd chaoscenter/authentication
 gofmt -d pkg/project/repository.go pkg/validations/rbac_validator.go api/handlers/rest/project_handler.go api/handlers/rest/project_handler_test.go pkg/project/repository_test.go pkg/utils/errors.go
 go test -race -count=1 ./...
 
-# Backend MongoDB 동시성 테스트 (로컬 start-dev.sh MongoDB 실행 시)
-LITMUS_TEST_MONGO_URI="mongodb://admin:1234@127.0.0.1:27015/?connect=direct&authSource=admin" \
+# 별도 테스트용 MongoDB 복제 세트의 URI를 환경 변수로 설정한 후 실행
+(
+  : "${LITMUS_TEST_MONGO_URI:?Set a disposable MongoDB replica set URI first}"
+  export LITMUS_TEST_MONGO_URI
   go test -v -race -count=1 ./pkg/project
+)
 
 # Frontend 정적 검사 및 단위 테스트
 cd ../web

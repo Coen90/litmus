@@ -1,0 +1,33 @@
+=== RUN   TestCompare5052
+=== RUN   TestCompare5052/Owner
+    compare5052_test.go:90: before acceptance B.YourProjects=true B.Projects=false
+    compare5052_test.go:93: after acceptance HTTP=200 B.YourProjects=true B.Projects=true A.Projects=true
+    compare5052_test.go:81: accepted disable=true HTTP=200 is_removed=true A.Projects=false A.YourProjects=true
+    compare5052_test.go:81: accepted disable=false HTTP=200 is_removed=false A.Projects=true A.YourProjects=true
+    compare5052_test.go:98: leave HTTP=200 B.YourProjects=true B.Projects=false
+    compare5052_test.go:110: A.members.accepted count=1 [a=Accepted]
+    compare5052_test.go:110: A.members.not_accepted count=1 [b=Exited]
+    compare5052_test.go:113: A.remove B after exit HTTP=400 {"message":"User is not a part of your project"}
+    compare5052_test.go:81: exited disable=true HTTP=200 is_removed=true A.Projects=false A.YourProjects=true
+    compare5052_test.go:81: exited disable=false HTTP=200 is_removed=false A.Projects=true A.YourProjects=true
+=== RUN   TestCompare5052/Editor
+    compare5052_test.go:90: before acceptance B.YourProjects=false B.Projects=false
+    compare5052_test.go:93: after acceptance HTTP=200 B.YourProjects=false B.Projects=true A.Projects=true
+    compare5052_test.go:81: accepted disable=true HTTP=200 is_removed=false A.Projects=true A.YourProjects=true
+    compare5052_test.go:81: accepted disable=false HTTP=200 is_removed=false A.Projects=true A.YourProjects=true
+    compare5052_test.go:98: leave HTTP=200 B.YourProjects=false B.Projects=false
+    compare5052_test.go:110: A.members.accepted count=1 [a=Accepted]
+    compare5052_test.go:110: A.members.not_accepted count=1 [b=Exited]
+    compare5052_test.go:113: A.remove B after exit HTTP=400 {"message":"User is not a part of your project"}
+    compare5052_test.go:81: exited disable=true HTTP=200 is_removed=false A.Projects=true A.YourProjects=true
+    compare5052_test.go:81: exited disable=false HTTP=200 is_removed=false A.Projects=true A.YourProjects=true
+=== RUN   TestCompare5052/removed-member-control
+    compare5052_test.go:122: remove HTTP=200 A.Projects=true
+    compare5052_test.go:81: removed disable=true HTTP=200 is_removed=false A.Projects=true A.YourProjects=true
+    compare5052_test.go:81: removed disable=false HTTP=200 is_removed=false A.Projects=true A.YourProjects=true
+--- PASS: TestCompare5052 (0.61s)
+    --- PASS: TestCompare5052/Owner (0.31s)
+    --- PASS: TestCompare5052/Editor (0.16s)
+    --- PASS: TestCompare5052/removed-member-control (0.13s)
+PASS
+ok  	github.com/litmuschaos/litmus/chaoscenter/authentication/api/handlers/rest	1.014s

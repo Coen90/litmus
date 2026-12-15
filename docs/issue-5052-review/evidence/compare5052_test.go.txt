@@ -1,0 +1,126 @@
+package rest_test
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
+	rest "github.com/litmuschaos/litmus/chaoscenter/authentication/api/handlers/rest"
+	e "github.com/litmuschaos/litmus/chaoscenter/authentication/pkg/entities"
+	"github.com/litmuschaos/litmus/chaoscenter/authentication/pkg/project"
+	"github.com/litmuschaos/litmus/chaoscenter/authentication/pkg/services"
+	"github.com/litmuschaos/litmus/chaoscenter/authentication/pkg/user"
+	"github.com/stretchr/testify/require"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
+	"net/http/httptest"
+	"os"
+	"strings"
+	"testing"
+	"time"
+)
+
+type fixture5052 struct {
+	t    *testing.T
+	svc  services.ApplicationService
+	repo project.Repository
+}
+
+func member5052(uid string, role e.MemberRole, inv e.Invitation) *e.Member {
+	return &e.Member{UserID: uid, Username: uid, Role: role, Invitation: inv}
+}
+func create5052(t *testing.T, members ...*e.Member) fixture5052 {
+	t.Helper()
+	ctx := context.Background()
+	client, err := mongo.Connect(ctx, options.Client().ApplyURI(os.Getenv("LITMUS_TEST_MONGO_URI")).SetServerSelectionTimeout(5*time.Second))
+	require.NoError(t, err)
+	db := client.Database("litmus_compare_" + strings.ReplaceAll(uuid.NewString(), "-", ""))
+	t.Cleanup(func() { require.NoError(t, db.Drop(ctx)); require.NoError(t, client.Disconnect(ctx)) })
+	users := db.Collection("users")
+	_, err = users.InsertMany(ctx, []interface{}{e.User{ID: "a", Username: "a", Role: e.RoleAdmin}, e.User{ID: "b", Username: "b", Role: e.RoleUser}, e.User{ID: "c", Username: "c", Role: e.RoleUser}})
+	require.NoError(t, err)
+	repo := project.NewRepo(db.Collection("projects"))
+	s := "active"
+	require.NoError(t, repo.CreateProject(&e.Project{ID: "trial5052", Name: "comparison", State: &s, Members: append([]*e.Member{member5052("a", e.RoleOwner, e.AcceptedInvitation)}, members...), Audit: e.Audit{CreatedBy: e.UserDetailResponse{UserID: "a", Username: "a"}}}))
+	return fixture5052{t, services.NewService(user.NewRepo(users), repo, nil, nil, nil, nil, db), repo}
+}
+func (f fixture5052) call(actor string, h gin.HandlerFunc, payload string, param ...string) (int, string) {
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	role := "user"
+	if actor == "a" {
+		role = "admin"
+	}
+	c.Set("uid", actor)
+	c.Set("username", actor)
+	c.Set("role", role)
+	method := "POST"
+	if payload == "" {
+		method = "GET"
+	}
+	c.Request = httptest.NewRequest(method, "/", bytes.NewBufferString(payload))
+	c.Request.Header.Set("Content-Type", "application/json")
+	if len(param) > 0 {
+		c.Params = gin.Params{{Key: "project_id", Value: "trial5052"}, {Key: "state", Value: param[0]}}
+	}
+	h(c)
+	return w.Code, w.Body.String()
+}
+func (f fixture5052) visible(who string, h gin.HandlerFunc) bool {
+	code, b := f.call(who, h, "")
+	require.Equal(f.t, 200, code, b)
+	return strings.Contains(b, "trial5052")
+}
+func (f fixture5052) toggle(label string, disable bool) {
+	data, _ := json.Marshal(map[string]interface{}{"username": "b", "isDeactivate": disable})
+	code, b := f.call("a", rest.UpdateUserState(f.svc), string(data))
+	require.Equal(f.t, 200, code, b)
+	doc, err := f.repo.GetProjectByProjectID("trial5052")
+	require.NoError(f.t, err)
+	f.t.Logf("%s disable=%t HTTP=%d is_removed=%t A.Projects=%t A.YourProjects=%t", label, disable, code, doc.IsRemoved, f.visible("a", rest.GetProjectsByUserID(f.svc)), f.visible("a", rest.GetOwnerProjects(f.svc)))
+}
+func TestCompare5052(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	for _, r := range []e.MemberRole{e.RoleOwner, e.RoleEditor} {
+		t.Run(string(r), func(t *testing.T) {
+			f := create5052(t, member5052("b", r, e.PendingInvitation))
+			input, _ := json.Marshal(e.MemberInput{ProjectID: "trial5052", UserID: "b", Role: &r})
+			owners := rest.GetOwnerProjects(f.svc)
+			t.Logf("before acceptance B.YourProjects=%t B.Projects=%t", f.visible("b", owners), f.visible("b", rest.GetProjectsByUserID(f.svc)))
+			code, b := f.call("b", rest.AcceptInvitation(f.svc), string(input))
+			require.Equal(t, 200, code, b)
+			t.Logf("after acceptance HTTP=%d B.YourProjects=%t B.Projects=%t A.Projects=%t", code, f.visible("b", owners), f.visible("b", rest.GetProjectsByUserID(f.svc)), f.visible("a", rest.GetProjectsByUserID(f.svc)))
+			f.toggle("accepted", true)
+			f.toggle("accepted", false)
+			code, b = f.call("b", rest.LeaveProject(f.svc), string(input))
+			require.Equal(t, 200, code, b)
+			t.Logf("leave HTTP=%d B.YourProjects=%t B.Projects=%t", code, f.visible("b", owners), f.visible("b", rest.GetProjectsByUserID(f.svc)))
+			for _, state := range []string{"accepted", "not_accepted"} {
+				code, body := f.call("a", rest.GetActiveProjectMembers(f.svc), "", state)
+				require.Equal(t, 200, code, body)
+				var res struct {
+					Data []*e.Member `json:"data"`
+				}
+				require.NoError(t, json.Unmarshal([]byte(body), &res))
+				var status []string
+				for _, m := range res.Data {
+					status = append(status, m.UserID+"="+string(m.Invitation))
+				}
+				t.Logf("A.members.%s count=%d %v", state, len(res.Data), status)
+			}
+			code, b = f.call("a", rest.RemoveInvitation(f.svc), string(input))
+			t.Logf("A.remove B after exit HTTP=%d %s", code, b)
+			f.toggle("exited", true)
+			f.toggle("exited", false)
+		})
+	}
+	t.Run("removed-member-control", func(t *testing.T) {
+		f := create5052(t, member5052("b", e.RoleOwner, e.AcceptedInvitation))
+		code, b := f.call("a", rest.RemoveInvitation(f.svc), `{"projectID":"trial5052","userID":"b"}`)
+		require.Equal(t, 200, code, b)
+		t.Logf("remove HTTP=%d A.Projects=%t", code, f.visible("a", rest.GetProjectsByUserID(f.svc)))
+		f.toggle("removed", true)
+		f.toggle("removed", false)
+	})
+}

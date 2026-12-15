@@ -1,0 +1,20 @@
+42833c625 chore(chaoscenter): use keyed BSON struct literals for go vet compliance
+Signed-off-by
+
+78563359a feat(chaoscenter): add UI support for owner role management and leaving projects
+Signed-off-by
+
+ccf946772 fix(chaoscenter): enforce atomic last-owner protection for concurrent membership updates
+Signed-off-by
+
+8720a2e84 fix(chaoscenter): allow owner self-demotion while protecting the last owner
+Signed-off-by
+
+bcf8acc1f fix(chaoscenter): enforce last active owner check in LeaveProject
+Signed-off-by
+
+42833c625 DCO name+email match
+78563359a DCO name+email match
+ccf946772 DCO name+email match
+8720a2e84 DCO name+email match
+bcf8acc1f DCO name+email match

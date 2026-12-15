@@ -1,0 +1,29 @@
+.../api/handlers/rest/project_handler.go           | 142 ++++--
+ .../api/handlers/rest/project_handler_test.go      | 529 +++++++++++++++++++++
+ .../authentication/pkg/project/repository.go       | 252 +++++++---
+ .../authentication/pkg/project/repository_test.go  | 296 ++++++++++++
+ chaoscenter/authentication/pkg/utils/errors.go     |   6 +
+ .../pkg/validations/rbac_validator.go              |  39 +-
+ .../api/auth/hooks/useUpdateMemberRoleMutation.ts  |  48 ++
+ chaoscenter/web/src/api/auth/index.ts              |   8 +
+ .../web/src/api/auth/schemas/ProjectMember.ts      |   1 +
+ .../web/src/components/ProjectCard/ProjectCard.tsx |   2 +-
+ .../ProjectDashboardCardContainer.tsx              |   2 +-
+ chaoscenter/web/src/components/SideNav/SideNav.tsx |   4 +-
+ .../AccountSettingsOverviewProjects.tsx            |   2 +
+ .../src/controllers/LeaveProject/LeaveProject.tsx  |  57 ++-
+ .../src/controllers/RemoveMember/RemoveMember.tsx  |  10 +-
+ .../UpdateMemberRole/UpdateMemberRole.tsx          |  70 +++
+ .../web/src/controllers/UpdateMemberRole/index.ts  |   3 +
+ chaoscenter/web/src/strings/strings.en.yaml        |   8 +-
+ chaoscenter/web/src/strings/types.ts               |   7 +-
+ .../web/src/utils/__tests__/projectMembers.test.ts |  50 ++
+ chaoscenter/web/src/utils/index.ts                 |   1 +
+ chaoscenter/web/src/utils/projectMembers.ts        |  34 ++
+ chaoscenter/web/src/utils/userDetails.ts           |   2 +-
+ .../views/ProjectMembers/ActiveMembersTable.tsx    | 138 +++++-
+ .../__tests__/ActiveMembersTable.test.tsx          | 268 +++++++++++
+ .../views/UpdateMemberRole/UpdateMemberRole.tsx    |  71 +++
+ .../web/src/views/UpdateMemberRole/index.ts        |   3 +
+ .../UserCreatedProjects/UserCreatedProjects.tsx    |  82 +++-
+ 28 files changed, 1991 insertions(+), 144 deletions(-)
