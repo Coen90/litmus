@@ -5,7 +5,7 @@
 ## 작업 결과와 PR 작성 자료
 
 - 개발 브랜치는 [codex/fix-5106-project-visibility](https://github.com/Coen90/litmus/tree/codex/fix-5106-project-visibility)다. [개발 커밋](https://github.com/Coen90/litmus/commit/a6d29de6662a18c30748ce6654fd36be2652a732)에는 인증 모듈의 구현과 회귀 테스트 두 파일만 포함한다.
-- 이 문서와 검증 기록은 같은 master에서 분기한 [docs](https://github.com/Coen90/litmus/tree/docs/docs/issue-5106)에만 있다.
+- 이 문서와 검증 기록은 같은 master에서 분기한 [codex/fix-5106-project-visibility-docs](https://github.com/Coen90/litmus/tree/codex/fix-5106-project-visibility-docs/docs/issue-5106)에만 있다.
 - 제안 제목은 `fix(chaoscenter): keep shared projects visible when an Owner is disabled`이다.
 - [영문 PR 본문](PR.en.md) · [한글 번역](PR.ko.md) · [Red/Green 및 재현 절차](VERIFICATION.md) · [핸들러 비교 코드](HANDLER.md)
 - [기존 기여자의 답변](https://github.com/litmuschaos/litmus/issues/5106#issuecomment-7759422562)은 작업을 양보한다는 의미다. 메인테이너의 공식 배정과 구분한다. [담당자 배정 안내](https://github.com/litmuschaos/litmus/issues/5106#issuecomment-3744178590)를 고려해 제출 전 배정 여부를 확인한다. 새 이슈나 업스트림 PR은 이 작업에서 게시하지 않았다.
@@ -32,7 +32,7 @@
 2. [UpdateProjectState](https://github.com/litmuschaos/litmus/blob/7a7a4ebb9e20ae443cde072ec069dc6ab8eb94aa/chaoscenter/authentication/pkg/project/repository.go#L343-L388)는 멤버 시각을 갱신한 뒤 B의 Owner 역할만 확인해 프로젝트 전체의 is_removed를 덮어쓴다. [목록 필터](https://github.com/litmuschaos/litmus/blob/7a7a4ebb9e20ae443cde072ec069dc6ab8eb94aa/chaoscenter/authentication/api/utils/project_utils.go#L102-L120)가 숨겨진 프로젝트를 제외한다.
 3. 실제 MongoDB에서 대기 및 탈퇴 상태로 실패를 먼저 확인한다. 수락한 Owner만 프로젝트 표시를 바꿀 수 있도록 제한하고 다시 검증한다.
 4. 공동 Owner와 마지막 Owner 조건을 테스트에 추가한다. 멤버 시각 갱신 후 같은 트랜잭션에서 남은 활성 Owner를 검사하도록 한다. 사용자별 프로젝트 혼합 사례와 재활성화를 확인한다.
-5. 대조군과 예외 상황을 보강하고 전체 인증 모듈 테스트와 정적 검사를 실행한다. 코드는 개발 브랜치에, 분석과 검증 기록 및 PR 초안은 docs 브랜치에 둔다.
+5. 대조군과 예외 상황을 보강하고 전체 인증 모듈 테스트와 정적 검사를 실행한다. 코드는 개발 브랜치에, 분석과 검증 기록 및 PR 초안은 `codex/fix-5106-project-visibility-docs` 브랜치에 둔다.
 
 ## 이전 시도와 경계
 

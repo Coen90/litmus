@@ -2,12 +2,12 @@
 
 [검증 기록](VERIFICATION.md)의 단일 노드 복제 세트를 사용한다. 일반 MongoDB 단독 인스턴스에서는 서비스의 트랜잭션을 실행할 수 없다. 두 체크아웃 모두 같은 테스트와 DB 설정을 사용하되 실행할 때마다 별도의 임시 DB를 생성한다.
 
-개발 브랜치의 `chaoscenter/authentication`에서 아래 명령을 실행한다. 포크 리모트 이름은 fork로 가정한다. 개발 브랜치에는 문서가 없으므로 별도 docs 브랜치에서 코드 블록을 꺼낸다.
+개발 브랜치의 `chaoscenter/authentication`에서 아래 명령을 실행한다. 포크 리모트 이름은 fork로 가정한다. 개발 브랜치에는 문서가 없으므로 `codex/fix-5106-project-visibility-docs` 브랜치에서 코드 블록을 꺼낸다.
 
 ```sh
-git fetch fork docs
+git fetch fork codex/fix-5106-project-visibility-docs
 qa_dir=$(mktemp -d)
-git show fork/docs:docs/issue-5106/HANDLER.md | awk '/^```go$/ {capture=1; next} /^```$/ {capture=0} capture' > "$qa_dir/handler_test.go"
+git show fork/codex/fix-5106-project-visibility-docs:docs/issue-5106/HANDLER.md | awk '/^```go$/ {capture=1; next} /^```$/ {capture=0} capture' > "$qa_dir/handler_test.go"
 go test -count=1 -v "$qa_dir/handler_test.go"
 ```
 
