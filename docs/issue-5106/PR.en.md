@@ -37,7 +37,7 @@ go test -race -count=10 -shuffle=on ./pkg/project
 go build ./...
 ```
 
-All four checks passed locally. Six of the eight top-level project tests fail against `7a7a4ebb9`. In a separate handler test on MongoDB 4.2, one Owner shared three projects with a user whose memberships were pending, accepted and exited. Disabling that account hid all three projects on master. With this fix the Owner could still see all three.
+All four checks passed locally, including 119 authentication tests and subtests. Six of the eight top-level project tests fail against `7a7a4ebb9`. In a separate handler test on MongoDB 4.2, one Owner shared three projects with a user whose memberships were pending, accepted and exited. Disabling that account hid all three projects on master. With this fix the Owner could still see all three.
 
 In the browser, I disabled the only active Owner and accepted a pending Owner invitation from a second account. The new Owner and the existing Editor could both open the project dashboard after a refresh. The original Owner remained disabled.
 

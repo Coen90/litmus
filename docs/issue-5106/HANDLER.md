@@ -2,11 +2,12 @@
 
 [검증 기록](VERIFICATION.md)의 단일 노드 복제 세트를 사용한다. 일반 MongoDB 단독 인스턴스에서는 서비스의 트랜잭션을 실행할 수 없다. 두 체크아웃 모두 같은 테스트와 DB 설정을 사용하되 실행할 때마다 별도의 임시 DB를 생성한다.
 
-개발 브랜치의 `chaoscenter/authentication`에서 실행한다. `DOCS`에 `codex/fix-5106-project-visibility-docs` 체크아웃의 절대 경로를 지정한다.
+[두 브랜치를 가져온 뒤](README.md#다른-pc에서-이어서-작업하기) 개발 브랜치의 `chaoscenter/authentication`에서 실행한다. `LITMUS_TEST_MONGO_URI`는 위 검증 절차에서 설정한 값을 사용한다.
 
 ```sh
 qa_dir=$(mktemp -d)
-awk '/^```go$/ {capture=1; next} /^```$/ {capture=0} capture' "$DOCS/docs/issue-5106/HANDLER.md" > "$qa_dir/handler_test.go"
+git show fork/codex/fix-5106-project-visibility-docs:docs/issue-5106/HANDLER.md > "$qa_dir/HANDLER.md"
+awk '/^```go$/ {capture=1; next} /^```$/ {capture=0} capture' "$qa_dir/HANDLER.md" > "$qa_dir/handler_test.go"
 go test -count=1 -v "$qa_dir/handler_test.go"
 ```
 

@@ -10,6 +10,18 @@
 - [영문 PR 본문](PR.en.md) · [한글 번역](PR.ko.md) · [Red/Green 및 재현 절차](VERIFICATION.md) · [핸들러 비교 코드](HANDLER.md)
 - [기존 기여자의 답변](https://github.com/litmuschaos/litmus/issues/5106#issuecomment-7759422562)은 작업을 양보한다는 의미다. 메인테이너의 공식 배정과 구분한다. [담당자 배정 안내](https://github.com/litmuschaos/litmus/issues/5106#issuecomment-3744178590)를 고려해 제출 전 배정 여부를 확인한다. 새 이슈나 업스트림 PR은 이 작업에서 게시하지 않았다.
 
+## 다른 PC에서 이어서 작업하기
+
+`fork`가 `Coen90/litmus`를 가리키는 저장소에서 두 브랜치를 가져온다. 아래 명령은 현재 작업 디렉터리의 파일을 바꾸지 않는다.
+
+```sh
+git fetch fork codex/fix-5106-project-visibility codex/fix-5106-project-visibility-docs
+git log -1 --oneline fork/codex/fix-5106-project-visibility
+git log -1 --oneline fork/codex/fix-5106-project-visibility-docs
+```
+
+코드와 테스트를 확인할 때는 개발 브랜치의 `e31b03621`을 기준으로 [검증 절차](VERIFICATION.md#실행-절차)를 따른다. [핸들러 검사](HANDLER.md)는 개발 브랜치를 유지한 채 문서 브랜치에서 예제를 읽어 실행할 수 있다.
+
 ## 요구사항과 범위
 
 관리자가 사용자 B를 비활성화해도 프로젝트에 활성 Owner A가 남아 있으면 A는 계속 프로젝트를 볼 수 있어야 한다. 원문에서는 B가 초대 대기 중이었다. [추가 재현](https://github.com/litmuschaos/litmus/issues/5106#issuecomment-7755655703)에서는 B가 초대를 수락하거나 탈퇴한 뒤에도 A의 목록에서 프로젝트가 사라졌다. B를 프로젝트에서 제거한 뒤에는 문제가 재현되지 않았다.
@@ -54,6 +66,16 @@
 [`UpdateInvite`](https://github.com/Coen90/litmus/blob/e31b0362196135eed00231e3b90f9751602e6833/chaoscenter/authentication/pkg/project/repository.go#L256-L315)는 초대 수락을 `acceptInvitation`으로 분리한다. MongoDB 4.2의 업데이트 파이프라인으로 같은 프로젝트 문서에서 초대 상태, 가입 시각, 표시 여부를 한 번에 갱신한다. 인증된 사용자 ID와 일치하고 활성 상태인 Pending 멤버만 Accepted로 변경한다. 그 멤버의 저장된 역할이 Owner이면 `is_removed=false`로 바꾼다. 다른 역할이면 기존 표시 상태를 유지한다.
 
 기존 Owner의 비활성화 시각과 다른 멤버의 데이터는 유지된다. 비활성 계정, 이미 처리한 초대 또는 멤버가 없는 프로젝트는 수락으로 변경되지 않는다. 프로젝트의 `state` 필드와 명시적 삭제 경로도 그대로다.
+
+## 별도로 추적할 현상
+
+아래 세 현상은 B01 수정 전 비교한 기준 master와 개발 브랜치 양쪽에서 재현했다. 번호는 로컬 검증 기록용이며 GitHub 이슈 번호와 다르다.
+
+| 구분 | 재현 조건과 관찰 결과 |
+|---|---|
+| B02 | 같은 프로젝트의 두 Owner 계정을 동시에 비활성화하면 MongoDB 쓰기 충돌로 한 요청이 HTTP 500을 반환했다. [동일 초대의 중복 수락](VERIFICATION.md#동일-초대의-중복-수락)과는 다른 요청이다. |
+| B03 | 대기·거절·탈퇴 상태의 Owner 프로젝트가 Settings → Your Projects에 남았다. Projects 목록에서는 제외됐다. |
+| B04 | 유일한 Owner가 다른 사용자를 Owner로 초대했을 때, 수신자의 Invitations에서 Invited By에 수신자 본인이 표시됐다. |
 
 ## 검토 기록과 남은 범위
 
