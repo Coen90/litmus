@@ -4,7 +4,7 @@
 
 ## 작업 결과와 PR 작성 자료
 
-- 개발 브랜치는 [codex/fix-5106-project-visibility](https://github.com/Coen90/litmus/tree/codex/fix-5106-project-visibility)다. [검증한 개발 커밋](https://github.com/Coen90/litmus/commit/e31b0362196135eed00231e3b90f9751602e6833)에는 인증 모듈의 구현과 회귀 테스트 두 파일만 포함한다.
+- 개발 브랜치는 [codex/fix-5106-project-visibility](https://github.com/Coen90/litmus/tree/codex/fix-5106-project-visibility)다. [검증한 커밋](https://github.com/Coen90/litmus/commit/4f450948a14e0bd692d8055d7c6b05b7e9ab19f0)까지 기준 master와 비교해 변경한 파일은 인증 모듈의 구현과 회귀 테스트 두 개다.
 - 이 문서와 검증 기록은 같은 master에서 분기한 [codex/fix-5106-project-visibility-docs](https://github.com/Coen90/litmus/tree/codex/fix-5106-project-visibility-docs/docs/issue-5106)에만 있다.
 - 제안 제목은 `fix(chaoscenter): keep shared projects visible while an active Owner remains`이다.
 - [영문 PR 본문](PR.en.md) · [한글 번역](PR.ko.md) · [Red/Green 및 재현 절차](VERIFICATION.md) · [핸들러 비교 코드](HANDLER.md)
@@ -20,7 +20,7 @@ git log -1 --oneline fork/codex/fix-5106-project-visibility
 git log -1 --oneline fork/codex/fix-5106-project-visibility-docs
 ```
 
-코드와 테스트를 확인할 때는 개발 브랜치의 `e31b03621`을 기준으로 [검증 절차](VERIFICATION.md#실행-절차)를 따른다. [핸들러 검사](HANDLER.md)는 개발 브랜치를 유지한 채 문서 브랜치에서 예제를 읽어 실행할 수 있다.
+코드와 테스트를 확인할 때는 개발 브랜치의 `4f450948a`을 기준으로 [검증 절차](VERIFICATION.md#실행-절차)를 따른다. [핸들러 검사](HANDLER.md)는 개발 브랜치를 유지한 채 문서 브랜치에서 예제를 읽어 실행할 수 있다.
 
 ## 요구사항과 범위
 
@@ -52,18 +52,20 @@ git log -1 --oneline fork/codex/fix-5106-project-visibility-docs
 
 ## 구현
 
-[repository.go](https://github.com/Coen90/litmus/blob/e31b0362196135eed00231e3b90f9751602e6833/chaoscenter/authentication/pkg/project/repository.go#L360-L391)의 UpdateProjectState 안에서 기존 두 번의 UpdateMany와 세션 컨텍스트를 그대로 사용한다.
+고정된 조회 조건, 배열 필터와 업데이트에는 `bson.D`를 사용한다. `Key`와 `Value`를 명시해 `go vet`의 구조체 필드명 생략 경고를 피했다. 재초대할 때 `role`을 추가하는 `set`과 계정을 비활성화할 때 `$not`을 추가하는 `ownerFilter`는 `bson.M`으로 두었다. 초대 수락 파이프라인 안에서도 중첩된 `$map`과 `$cond`를 읽기 쉽게 표현하기 위해 `bson.M`을 사용했다.
+
+[repository.go](https://github.com/Coen90/litmus/blob/4f450948a14e0bd692d8055d7c6b05b7e9ab19f0/chaoscenter/authentication/pkg/project/repository.go#L365-L400)의 UpdateProjectState 안에서 기존 두 번의 UpdateMany와 세션 컨텍스트를 그대로 사용한다.
 
 1. 첫 쿼리의 대상을 `members.user_id`로 좁힌다. 배열 필터로 해당 멤버의 `deactivated_at`만 변경한다. 기존의 광범위한 쿼리는 관계없는 문서에 멤버 배열이 없을 때도 배열 갱신을 시도해 실패했다.
 2. 두 번째 쿼리는 대상 ID, Owner 역할, Accepted 초대 상태를 한 `$elemMatch`에 넣는다. 서로 다른 멤버의 조건이 섞이는 것을 막는다.
 3. 비활성화할 때에만 같은 `members` 조건에 `$not`과 두 번째 `$elemMatch`를 추가한다. 수락한 Owner 중 `deactivated_at`이 `$in: [null, 0]`인 멤버가 한 명이라도 있으면 숨김 처리에서 제외된다. 누락된 값도 null 조건에 일치한다. 첫 쿼리에서 대상 사용자의 시각이 갱신된 상태이므로 별도로 사용자 수를 세거나 대상 ID를 제외할 필요가 없다.
 4. 재활성화하면 수락한 Owner가 속한 프로젝트에만 `is_removed=false`를 적용한다. 탈퇴 기록과 미수락 초대로는 숨김 상태가 해제되지 않는다.
 
-두 쓰기의 원자성은 호출자가 시작한 서비스 트랜잭션에 의존한다. 물리적 프로젝트 삭제는 [별도 DeleteOne](https://github.com/Coen90/litmus/blob/e31b0362196135eed00231e3b90f9751602e6833/chaoscenter/authentication/pkg/project/repository.go#L639-L653)을 사용하며 재활성화 작업은 문서를 생성하지 않는다.
+두 쓰기의 원자성은 호출자가 시작한 서비스 트랜잭션에 의존한다. 물리적 프로젝트 삭제는 [별도 DeleteOne](https://github.com/Coen90/litmus/blob/4f450948a14e0bd692d8055d7c6b05b7e9ab19f0/chaoscenter/authentication/pkg/project/repository.go#L648-L662)을 사용하며 재활성화 작업은 문서를 생성하지 않는다.
 
 ### B01 · 숨겨진 프로젝트에서 Owner 초대 수락
 
-[`UpdateInvite`](https://github.com/Coen90/litmus/blob/e31b0362196135eed00231e3b90f9751602e6833/chaoscenter/authentication/pkg/project/repository.go#L256-L315)는 초대 수락을 `acceptInvitation`으로 분리한다. MongoDB 4.2의 업데이트 파이프라인으로 같은 프로젝트 문서에서 초대 상태, 가입 시각, 표시 여부를 한 번에 갱신한다. 인증된 사용자 ID와 일치하고 활성 상태인 Pending 멤버만 Accepted로 변경한다. 그 멤버의 저장된 역할이 Owner이면 `is_removed=false`로 바꾼다. 다른 역할이면 기존 표시 상태를 유지한다.
+[`UpdateInvite`](https://github.com/Coen90/litmus/blob/4f450948a14e0bd692d8055d7c6b05b7e9ab19f0/chaoscenter/authentication/pkg/project/repository.go#L256-L322)는 초대 수락을 `acceptInvitation`으로 분리한다. MongoDB 4.2의 업데이트 파이프라인으로 같은 프로젝트 문서에서 초대 상태, 가입 시각, 표시 여부를 한 번에 갱신한다. 인증된 사용자 ID와 일치하고 활성 상태인 Pending 멤버만 Accepted로 변경한다. 그 멤버의 저장된 역할이 Owner이면 `is_removed=false`로 바꾼다. 다른 역할이면 기존 표시 상태를 유지한다.
 
 기존 Owner의 비활성화 시각과 다른 멤버의 데이터는 유지된다. 비활성 계정, 이미 처리한 초대 또는 멤버가 없는 프로젝트는 수락으로 변경되지 않는다. 프로젝트의 `state` 필드와 명시적 삭제 경로도 그대로다.
 

@@ -1,10 +1,10 @@
 # #5106 · TDD 및 검증 기록
 
-2026년 12월 16일 최초 검증, 17일 재검증(KST) · Go 1.26.3 · MongoDB 4.2 단일 노드 복제 세트 · [기준 커밋](https://github.com/litmuschaos/litmus/commit/7a7a4ebb9e20ae443cde072ec069dc6ab8eb94aa) · [검증한 개발 커밋](https://github.com/Coen90/litmus/commit/e31b0362196135eed00231e3b90f9751602e6833)
+2026년 12월 16일 최초 검증, 17일 재검증(KST) · Go 1.26.3 · MongoDB 4.2 단일 노드 복제 세트 · [기준 커밋](https://github.com/litmuschaos/litmus/commit/7a7a4ebb9e20ae443cde072ec069dc6ab8eb94aa) · [검증한 개발 커밋](https://github.com/Coen90/litmus/commit/4f450948a14e0bd692d8055d7c6b05b7e9ab19f0)
 
 ## Red → Green → 정리
 
-[회귀 테스트](https://github.com/Coen90/litmus/blob/e31b0362196135eed00231e3b90f9751602e6833/chaoscenter/authentication/pkg/project/project_state_test.go)는 실제 MongoDB에 저장한 문서와 프로젝트 목록을 대조한다. 테스트를 단계별로 추가하고 실패를 확인한 뒤 구현했다. 개발 브랜치에는 구현과 테스트를 함께 기록했다.
+[회귀 테스트](https://github.com/Coen90/litmus/blob/4f450948a14e0bd692d8055d7c6b05b7e9ab19f0/chaoscenter/authentication/pkg/project/project_state_test.go)는 실제 MongoDB에 저장한 문서와 프로젝트 목록을 대조한다. 테스트를 단계별로 추가하고 실패를 확인한 뒤 구현했다. 개발 브랜치에는 구현과 테스트를 함께 기록했다.
 
 | 단계 | 먼저 확인한 실패 | 변경 후 확인한 결과 |
 |---|---|---|
@@ -55,7 +55,7 @@ B01만 분리한 핸들러 검증에서는 B의 계정을 비활성화하지 않
 
 ## B01 브라우저 검증
 
-2026년 12월 17일에 개발 커밋과 동일한 인증 모듈 변경 파일로 사이드 브라우저에서 확인했다. 임시 복사본에서 `scripts/start-dev.sh`의 실행 경로를 별도 MongoDB 복제 세트와 로컬 포트에 맞췄다. 프런트엔드는 루프백 HTTP로 열었다.
+2026년 12월 17일에 커밋 `e31b03621`과 동일한 인증 모듈 변경 파일로 사이드 브라우저에서 확인했다. 임시 복사본에서 `scripts/start-dev.sh`의 실행 경로를 별도 MongoDB 복제 세트와 로컬 포트에 맞췄다. 프런트엔드는 루프백 HTTP로 열었다.
 
 1. A가 유일한 활성 Owner인 프로젝트를 만든다. C는 Editor로 초대를 수락하고 B는 Owner 초대를 수락하지 않은 채 둔다. B와 C는 개인 프로젝트와 별도의 비교용 프로젝트에도 참여한다.
 2. 관리자가 User Management에서 A를 비활성화한다. C와 B 각각의 Projects에서 대상 프로젝트가 보이지 않는지 확인한다.
@@ -74,7 +74,7 @@ B01만 분리한 핸들러 검증에서는 B의 계정을 비활성화하지 않
 
 ## 동일 초대의 중복 수락
 
-개발 커밋 `e31b03621`에서 같은 초대에 대한 `UpdateInvite` 호출 두 개를 동시에 시작했다. Owner와 Editor를 각각 초대하고 처음부터 표시된 프로젝트와 마지막 Owner 비활성화로 숨겨진 프로젝트를 사용했다. 네 가지 조합을 10회 반복한 40쌍 모두에서 한 번씩만 수락에 성공했다.
+BSON 정리 전후 두 커밋(`e31b03621`, `4f450948a`)에서 같은 초대에 대한 `UpdateInvite` 호출 두 개를 동시에 시작했다. Owner와 Editor를 각각 초대하고 처음부터 표시된 프로젝트와 마지막 Owner 비활성화로 숨겨진 프로젝트를 사용했다. 각 커밋에서 네 가지 조합을 10회씩 반복했다. 커밋별 40쌍 모두에서 한 번씩만 수락에 성공했다.
 
 | 초대 역할 | 수락 전 표시 | 수락 전 숨김 |
 |---|---|---|
@@ -118,6 +118,8 @@ go vet ./...
 핸들러 비교까지 마치면 `docker stop litmus-5106-tdd`로 임시 컨테이너를 종료한다.
 
 ## 최종 결과
+
+BSON 표현을 정리한 `4f450948a`에서 아래 검사와 [핸들러 테스트](HANDLER.md)를 다시 실행했다. 정리 전후에 프로젝트 패키지의 상위 테스트 8개가 모두 통과했고, 파일별 `go vet` 경고 내용과 개수도 같았다. 사이드 브라우저 검증은 `e31b03621`에서 진행했다.
 
 | 검사 | 결과 |
 |---|---|
