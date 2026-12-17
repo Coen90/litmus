@@ -2,13 +2,14 @@
 
 Fixes #5106.
 
-Disabling a user could hide a shared project from every remaining Owner. The account state update checked the user's Owner role even if the invitation was still pending or the user had already left.
+Disabling a co-owner could hide the project from everyone, even if the co-owner had never accepted the invitation or had already left.
 
 - Update membership timestamps only in projects that contain the affected user.
-- Change project visibility only if the affected user has an accepted Owner membership.
+- When an account is disabled or re-enabled, change visibility only for projects where that user is an accepted Owner.
 - On deactivation, hide the project only if no active, accepted Owner remains after the timestamp update. Missing, null and zero deactivation timestamps count as active.
+- Restore a hidden project when an active user accepts a pending Owner invitation. Accepting an Editor, Executor or Viewer invitation preserves the existing visibility.
 
-Both writes use the existing account state transaction. There are no API or schema changes.
+Account changes use the existing transaction. Invitation acceptance records the join time and restores visibility in one MongoDB update using the role stored on the invitation. There are no API or schema changes.
 
 ## Types of changes
 
@@ -30,15 +31,17 @@ Both writes use the existing account state transaction. There are no API or sche
 From `chaoscenter/authentication`, set `LITMUS_TEST_MONGO_URI` to a disposable MongoDB instance. The repository tests use unique temporary databases and skip when this variable is unset.
 
 ```sh
-go test -count=1 -v ./pkg/project -run TestUpdateProjectState
+go test -count=1 -v ./pkg/project
 go test -count=1 ./...
 go test -race -count=10 -shuffle=on ./pkg/project
 go build ./...
 ```
 
-All four checks passed locally. The regression tests fail on `7a7a4ebb9`. In a separate handler test using a MongoDB 4.2 replica set, disabling B reduced A's visible project count from three to zero on master. With this change, all three remained visible. B had a pending, accepted or exited Owner membership in each respective project.
+All four checks passed locally. Six of the eight top-level project tests fail against `7a7a4ebb9`. In a separate handler test on MongoDB 4.2, one Owner shared three projects with a user whose memberships were pending, accepted and exited. Disabling that account hid all three projects on master. With this fix the Owner could still see all three.
 
-Formatting passed. Module-wide `go vet ./...` still reports pre-existing diagnostics (169 on master, 159 on this branch, no new diagnostics).
+In the browser, I disabled the only active Owner and accepted a pending Owner invitation from a second account. The new Owner and the existing Editor could both open the project dashboard after a refresh. The original Owner remained disabled.
+
+Formatting passed. Module-wide `go vet ./...` still reports pre-existing diagnostics (169 on master, 147 on this branch, no new diagnostics).
 
 ## Dependency
 
@@ -46,6 +49,6 @@ None. The change is independent of #5790.
 
 ## Special notes for your reviewer
 
-The [sole-Owner policy](https://github.com/litmuschaos/litmus/issues/5106#issuecomment-6724761945) is still open. This PR preserves the current behavior for that case. Disabling the last active, accepted Owner hides the project. Re-enabling an accepted Owner makes it visible again. Please confirm that this is the intended behavior.
+Please confirm the [last-Owner policy](https://github.com/litmuschaos/litmus/issues/5106#issuecomment-6724761945). Disabling the last active, accepted Owner still hides the project from everyone, including Editors. Visibility returns when an existing Owner is re-enabled or an active user accepts an Owner invitation.
 
 This change does not backfill previously hidden projects.

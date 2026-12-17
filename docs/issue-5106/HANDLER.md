@@ -1,13 +1,12 @@
-# 관리자 계정 상태 변경과 프로젝트 목록 비교
+# 계정 비활성화와 Owner 초대 수락 후 프로젝트 목록 비교
 
 [검증 기록](VERIFICATION.md)의 단일 노드 복제 세트를 사용한다. 일반 MongoDB 단독 인스턴스에서는 서비스의 트랜잭션을 실행할 수 없다. 두 체크아웃 모두 같은 테스트와 DB 설정을 사용하되 실행할 때마다 별도의 임시 DB를 생성한다.
 
-개발 브랜치의 `chaoscenter/authentication`에서 아래 명령을 실행한다. 포크 리모트 이름은 fork로 가정한다. 개발 브랜치에는 문서가 없으므로 `codex/fix-5106-project-visibility-docs` 브랜치에서 코드 블록을 꺼낸다.
+개발 브랜치의 `chaoscenter/authentication`에서 실행한다. `DOCS`에 `codex/fix-5106-project-visibility-docs` 체크아웃의 절대 경로를 지정한다.
 
 ```sh
-git fetch fork codex/fix-5106-project-visibility-docs
 qa_dir=$(mktemp -d)
-git show fork/codex/fix-5106-project-visibility-docs:docs/issue-5106/HANDLER.md | awk '/^```go$/ {capture=1; next} /^```$/ {capture=0} capture' > "$qa_dir/handler_test.go"
+awk '/^```go$/ {capture=1; next} /^```$/ {capture=0} capture' "$DOCS/docs/issue-5106/HANDLER.md" > "$qa_dir/handler_test.go"
 go test -count=1 -v "$qa_dir/handler_test.go"
 ```
 
@@ -16,8 +15,6 @@ go test -count=1 -v "$qa_dir/handler_test.go"
 ## 테스트 코드
 
 ```go
-// Run from chaoscenter/authentication with go test -v /path/to/handler_test.go.
-// The test needs a disposable replica set. Requests use an authenticated Gin test context.
 package qa_test
 
 import (
@@ -27,6 +24,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -95,15 +93,13 @@ func TestProjectVisibility(t *testing.T) {
 		require.Equal(t, disable, u.DeactivatedAt != nil)
 		p, err := projects.GetProjectByProjectID("Accepted")
 		require.NoError(t, err)
-		for _, m := range p.Members {
-			if m.UserID == name {
-				want := int64(0)
-				if disable {
-					want = *u.DeactivatedAt
-				}
-				require.Equal(t, &want, m.DeactivatedAt)
-			}
+		index := slices.IndexFunc(p.Members, func(m *entities.Member) bool { return m.UserID == name })
+		require.NotEqual(t, -1, index, "project %s is missing member %s", p.ID, name)
+		var want int64
+		if disable {
+			want = *u.DeactivatedAt
 		}
+		require.Equal(t, &want, p.Members[index].DeactivatedAt)
 		t.Logf("POST /update/state user=%s disable=%t HTTP %d", name, disable, w.Code)
 	}
 	list := func(name string, want ...string) {
@@ -138,6 +134,22 @@ func TestProjectVisibility(t *testing.T) {
 		require.NoError(t, err)
 		assert.True(t, p.IsRemoved, id)
 	}
+	// B accepts an Owner invitation while A is still disabled.
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Set("uid", "b")
+	c.Request = httptest.NewRequest(http.MethodPost, "/accept_invitation", strings.NewReader(`{"projectID":"Pending","userID":"b"}`))
+	c.Request.Header.Set("Content-Type", "application/json")
+	rest.AcceptInvitation(service)(c)
+	require.Equal(t, http.StatusOK, w.Code, w.Body.String())
+	list("b", "Accepted", "Pending")
+	p, err = projects.GetProjectByProjectID("Pending")
+	require.NoError(t, err)
+	require.False(t, p.IsRemoved)
+	require.Equal(t, entities.AcceptedInvitation, p.Members[1].Invitation)
+	require.NotNil(t, p.Members[0].DeactivatedAt)
+	require.Positive(t, *p.Members[0].DeactivatedAt)
+
 	update("a", false)
 	list("a", "Pending", "Accepted", "Exited")
 }
