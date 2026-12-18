@@ -59,15 +59,48 @@
 
 기존 트랜잭션과 두 번의 쓰기를 유지한다. 고정 조건은 `bson.D`를 쓰고, 비활성화 시 `$not`을 추가하는 `ownerFilter`에만 `bson.M`을 사용한다. 추가한 `bson.D` 항목에는 `Key`와 `Value`를 명시했다.
 
-## 다른 PC에서 확인하기
+## 다른 PC에서 이어서 작업하기
 
-`fork`가 `Coen90/litmus`를 가리키는 저장소의 루트에서 실행한다. 기존 개발 브랜치의 이력이 교체됐으므로 이전 로컬 브랜치에 바로 `git pull`을 실행하면 두 이력이 섞일 수 있다. 아래 명령은 현재 체크아웃을 바꾸지 않는다.
+**개발은 `codex/fix-5106-project-visibility`, 문서는 `codex/fix-5106-project-visibility-docs`에서 이어간다.** 이 시점의 개발 커밋은 `3c5c6aecb`다. 기존 개발 브랜치의 세 커밋은 [백업 브랜치](https://github.com/Coen90/litmus/tree/codex/backup-5106-before-rework-4f450948a)에 보존했다. 새 이력에는 STEP 1~3만 들어 있다.
+
+### 새 폴더에서 시작하기
+
+아래 명령은 포크를 `fork`, 원본 저장소를 `origin`으로 등록한다. 이전 버전을 이미 받아 둔 PC에서도 별도 폴더를 쓰면 기존 작업을 보존할 수 있다.
+
+```sh
+git clone --origin fork --branch codex/fix-5106-project-visibility https://github.com/Coen90/litmus.git litmus-5106
+cd litmus-5106
+git remote add origin https://github.com/litmuschaos/litmus.git
+git status -sb
+git log --oneline -3
+```
+
+### 기존 저장소를 계속 사용하기
+
+`git remote -v`로 `fork`가 `Coen90/litmus`를 가리키는지 확인한다. 이전 이력에서 바로 `git pull`하면 분기된 이력이 섞일 수 있다. 먼저 원격을 갱신하고 현재 작업을 확인한다.
 
 ```sh
 git fetch fork
+git status -sb
 git log --reverse --oneline 7a7a4ebb9..fork/codex/fix-5106-project-visibility
-git diff --stat 7a7a4ebb9...fork/codex/fix-5106-project-visibility
-git show fork/codex/fix-5106-project-visibility-docs:docs/issue-5106/README.md
 ```
 
-작업 트리가 깨끗하면 `git switch --detach fork/codex/fix-5106-project-visibility`로 해당 버전을 검토할 수 있다. 이전 구현은 [백업 브랜치](https://github.com/Coen90/litmus/tree/codex/backup-5106-before-rework-4f450948a)에 보존했다. 문서는 [전용 브랜치](https://github.com/Coen90/litmus/tree/codex/fix-5106-project-visibility-docs/docs/issue-5106)에서만 관리한다.
+이미 새 이력의 개발 브랜치에 있다면 그대로 작업한다. 이전 커밋 `4f450948a`를 사용 중이라면 기존 변경을 먼저 보존한 뒤, 아래처럼 새 이름으로 작업 브랜치를 만든다. 이 명령은 이전 로컬 브랜치를 유지한다.
+
+```sh
+git switch --no-track -c codex/continue-5106 fork/codex/fix-5106-project-visibility
+```
+
+이 경우 나중에 추가 작업을 같은 포크 개발 브랜치에 올릴 때는 `git push fork HEAD:refs/heads/codex/fix-5106-project-visibility`를 사용한다. 원격에 새 커밋이 있다면 먼저 변경 내역을 검토한다.
+
+### 작업 전 확인
+
+저장소 루트에서 [문서](https://github.com/Coen90/litmus/tree/codex/fix-5106-project-visibility-docs/docs/issue-5106)를 읽고 Go 1.26 환경에서 모의 단위 테스트를 실행한다. 별도 MongoDB나 개발 서버는 필요 없다.
+
+```sh
+git show fork/codex/fix-5106-project-visibility-docs:docs/issue-5106/README.md
+git diff --stat 7a7a4ebb9...HEAD
+(cd chaoscenter/authentication && go test -mod=readonly -count=1 -v ./pkg/project)
+```
+
+인계 시점의 변경 파일은 `repository.go`와 `repository_test.go` 두 개이며, 상위 테스트 3개의 하위 사례 6건이 모두 통과한다. 다음 검토 항목은 [화면에서 STEP 1~3 재확인](HANDLER.md)과 [마지막 Owner 정책 확인](https://github.com/litmuschaos/litmus/issues/5106#issuecomment-6724761945)이다. [STEP 4·5](FOLLOW_UP.md)는 별도 이슈에서 다룰 예정이다.
