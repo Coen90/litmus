@@ -61,7 +61,7 @@
 
 ## 다른 PC에서 이어서 작업하기
 
-**개발은 `codex/fix-5106-project-visibility`, 문서는 `codex/fix-5106-project-visibility-docs`에서 이어간다.** 이 시점의 개발 커밋은 `3c5c6aecb`다. 기존 개발 브랜치의 세 커밋은 [백업 브랜치](https://github.com/Coen90/litmus/tree/codex/backup-5106-before-rework-4f450948a)에 보존했다. 새 이력에는 STEP 1~3만 들어 있다.
+**개발은 `codex/fix-5106-project-visibility`, 문서는 `codex/fix-5106-project-visibility-docs`에서 이어간다.** 이 시점의 개발 커밋은 `3c5c6aecb`다. 현재 개발 이력에는 STEP 1~3만 들어 있다.
 
 ### 새 폴더에서 시작하기
 

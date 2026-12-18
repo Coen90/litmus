@@ -37,7 +37,7 @@
 
 ## 이전 실험과 재사용 자료
 
-12월 17일의 [이전 개발 브랜치 백업](https://github.com/Coen90/litmus/tree/codex/backup-5106-before-rework-4f450948a)은 초대 수락 변경도 포함하고 있다. [이전 검증 기록](https://github.com/Coen90/litmus/blob/43c9f7c9bf544764df69bb49bb93aab0b932ab68/docs/issue-5106/VERIFICATION.md)과 [당시의 핸들러 예제](https://github.com/Coen90/litmus/blob/43c9f7c9bf544764df69bb49bb93aab0b932ab68/docs/issue-5106/HANDLER.md)는 그 버전 전용이다. 예제의 마지막 검사는 B가 초대를 수락한 직후의 복원을 기대하므로 현재 STEP 1~3의 통과 기준으로 쓸 수 없다.
+12월 17일에 검증한 이전 구현에는 초대 수락 변경도 포함돼 있었다. [이전 검증 기록](https://github.com/Coen90/litmus/blob/43c9f7c9bf544764df69bb49bb93aab0b932ab68/docs/issue-5106/VERIFICATION.md)과 [당시의 핸들러 예제](https://github.com/Coen90/litmus/blob/43c9f7c9bf544764df69bb49bb93aab0b932ab68/docs/issue-5106/HANDLER.md)는 그 버전 전용이다. 예제의 마지막 검사는 B가 초대를 수락한 직후의 복원을 기대하므로 현재 STEP 1~3의 통과 기준으로 쓸 수 없다.
 
 | 이전에 확인한 항목 | 이전 구현에서의 관찰 |
 |---|---|
