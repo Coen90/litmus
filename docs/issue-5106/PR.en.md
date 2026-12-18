@@ -2,14 +2,13 @@
 
 Fixes #5106.
 
-Disabling a co-owner could hide the project from everyone, even if the co-owner had never accepted the invitation or had already left.
+Disabling a user could hide a shared project from its remaining Owners. The visibility update matched the Owner role even when the user had a pending invitation or had already left.
 
-- Update membership timestamps only in projects that contain the affected user.
-- When an account is disabled or re-enabled, change visibility only for projects where that user is an accepted Owner.
-- On deactivation, hide the project only if no active, accepted Owner remains after the timestamp update. Missing, null and zero deactivation timestamps count as active.
-- Restore a hidden project when an active user accepts a pending Owner invitation. Accepting an Editor, Executor or Viewer invitation preserves the existing visibility.
+- Limit membership timestamp updates to projects containing the affected user.
+- Change project visibility only when that same user is an Owner who accepted the invitation.
+- After deactivation, hide the project only if no active, accepted Owner remains. A missing, null or zero deactivation timestamp counts as active. Re-enabling an accepted Owner restores visibility.
 
-Account changes use the existing transaction. Invitation acceptance records the join time and restores visibility in one MongoDB update using the role stored on the invitation. There are no API or schema changes.
+The fix keeps the existing transaction and two writes. It changes only `UpdateProjectState` and its tests. It leaves invitation acceptance, the API and the schema unchanged.
 
 ## Types of changes
 
@@ -21,34 +20,32 @@ Account changes use the existing transaction. Invitation acceptance records the 
 ## Checklist
 
 - [x] I have read the [contribution guidelines](https://github.com/litmuschaos/litmus/blob/master/CONTRIBUTING.md).
-- [x] I have signed off my commit for DCO.
+- [x] I have signed off my commits for DCO.
 - [ ] Lint and unit tests pass locally with my changes.
 - [x] I have added regression tests.
 - [ ] I have added necessary documentation (if appropriate).
 
 ## Testing
 
-From `chaoscenter/authentication`, set `LITMUS_TEST_MONGO_URI` to a disposable MongoDB instance. The repository tests use unique temporary databases and skip when this variable is unset.
+From `chaoscenter/authentication`, I ran the following checks.
 
 ```sh
-go test -count=1 -v ./pkg/project
-go test -count=1 ./...
-go test -race -count=10 -shuffle=on ./pkg/project
-go build ./...
+go test -mod=readonly -count=1 -v ./pkg/project
+go test -mod=readonly -count=1 ./...
+go test -mod=readonly -race -shuffle=on -count=10 ./pkg/project
+go build -mod=readonly ./...
 ```
 
-All four checks passed locally, including 119 authentication tests and subtests. Six of the eight top-level project tests fail against `7a7a4ebb9`. In a separate handler test on MongoDB 4.2, one Owner shared three projects with a user whose memberships were pending, accepted and exited. Disabling that account hid all three projects on master. With this fix the Owner could still see all three.
+All six new subtests passed. They use the MongoDB driver's mock deployment to inspect the filters and write order without a live database. The authentication suite passed with 99 tests including subtests, and the repeated race check and build passed. The mock tests do not exercise MongoDB's query execution or transaction conflicts.
 
-In the browser, I disabled the only active Owner and accepted a pending Owner invitation from a second account. The new Owner and the existing Editor could both open the project dashboard after a refresh. The original Owner remained disabled.
-
-Formatting passed. Module-wide `go vet ./...` still reports pre-existing diagnostics (169 on master, 147 on this branch, no new diagnostics).
+Formatting passed. Module-wide `go vet ./...` still reports existing diagnostics (169 on the base commit, 164 on this branch, no new diagnostics).
 
 ## Dependency
 
-None. The change is independent of #5790.
+None. This change is independent of #5790.
 
 ## Special notes for your reviewer
 
-Please confirm the [last-Owner policy](https://github.com/litmuschaos/litmus/issues/5106#issuecomment-6724761945). Disabling the last active, accepted Owner still hides the project from everyone, including Editors. Visibility returns when an existing Owner is re-enabled or an active user accepts an Owner invitation.
+Please confirm the [last-Owner policy](https://github.com/litmuschaos/litmus/issues/5106#issuecomment-6724761945). Disabling the last active, accepted Owner still hides the project from all members, including Editors. Re-enabling an accepted Owner makes it visible again.
 
-This change does not backfill previously hidden projects.
+Restoring visibility when a new Owner accepts an invitation and preventing duplicate acceptances are separate follow-up work. This fix does not backfill previously hidden projects.

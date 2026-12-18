@@ -1,86 +1,73 @@
-# #5106 · 계정 비활성화와 프로젝트 표시 여부
+# #5106 · Owner 계정 상태와 프로젝트 표시 여부
 
-[원본 이슈](https://github.com/litmuschaos/litmus/issues/5106) · [영문 PR 본문](PR.en.md) · [작업 기준 코드](https://github.com/litmuschaos/litmus/tree/7a7a4ebb9e20ae443cde072ec069dc6ab8eb94aa/chaoscenter/authentication)
+**2026년 12월 18일 기준** · [이슈 #5106](https://github.com/litmuschaos/litmus/issues/5106) · [개발 브랜치](https://github.com/Coen90/litmus/tree/codex/fix-5106-project-visibility) · [세 커밋 전체 변경](https://github.com/Coen90/litmus/compare/7a7a4ebb9e20ae443cde072ec069dc6ab8eb94aa...3c5c6aecb6b7c0f49a479d11708fec94b19aaf6b)
 
-## 작업 결과와 PR 작성 자료
+이번 변경의 목표는 관리자가 한 계정을 비활성화해도 **다른 활성 Owner가 남은 프로젝트를 계속 볼 수 있게 하는 것**이다. STEP 1~3은 계정 상태가 바뀌는 경로만 수정한다. STEP 4·5는 초대 수락 경로에서 발생하는 별도 문제로 분리했다.
 
-- 개발 브랜치는 [codex/fix-5106-project-visibility](https://github.com/Coen90/litmus/tree/codex/fix-5106-project-visibility)다. [검증한 커밋](https://github.com/Coen90/litmus/commit/4f450948a14e0bd692d8055d7c6b05b7e9ab19f0)까지 기준 master와 비교해 변경한 파일은 인증 모듈의 구현과 회귀 테스트 두 개다.
-- 이 문서와 검증 기록은 같은 master에서 분기한 [codex/fix-5106-project-visibility-docs](https://github.com/Coen90/litmus/tree/codex/fix-5106-project-visibility-docs/docs/issue-5106)에만 있다.
-- 제안 제목은 `fix(chaoscenter): keep shared projects visible while an active Owner remains`이다.
-- [영문 PR 본문](PR.en.md) · [한글 번역](PR.ko.md) · [Red/Green 및 재현 절차](VERIFICATION.md) · [핸들러 비교 코드](HANDLER.md)
-- [기존 기여자의 답변](https://github.com/litmuschaos/litmus/issues/5106#issuecomment-7759422562)은 작업을 양보한다는 의미다. 메인테이너의 공식 배정과 구분한다. [담당자 배정 안내](https://github.com/litmuschaos/litmus/issues/5106#issuecomment-3744178590)를 고려해 제출 전 배정 여부를 확인한다. 새 이슈나 업스트림 PR은 이 작업에서 게시하지 않았다.
+| 바로가기 | 내용 |
+|---|---|
+| [검증 기록](VERIFICATION.md) | 단계별 실패와 통과, 단위 테스트 실행, 정적 검사 결과 |
+| [화면에서 재현하기](HANDLER.md) | 계정과 프로젝트 준비, 인증 서버 재시작, 결과 판정 |
+| [STEP 4·5와 후속 이슈](FOLLOW_UP.md) | B01 재현, 이전 실험, 분리 이유, B02~B04 |
+| [영문 PR 본문](PR.en.md) · [한글 번역](PR.ko.md) | 이번 개발 브랜치 기준 초안과 마지막 Owner 정책 확인 요청 |
 
-## 다른 PC에서 이어서 작업하기
+## 작업 경위
 
-`fork`가 `Coen90/litmus`를 가리키는 저장소에서 두 브랜치를 가져온다. 아래 명령은 현재 작업 디렉터리의 파일을 바꾸지 않는다.
+- [최초 제보](https://github.com/litmuschaos/litmus/issues/5106)는 다른 Owner가 있는 프로젝트에서 초대 대기 중인 Owner를 비활성화하자 Projects 목록에서 프로젝트가 사라진 사례다.
+- [추가 재현 기록](https://github.com/litmuschaos/litmus/issues/5106#issuecomment-7755655703)에서는 초대를 수락한 공동 Owner 또는 탈퇴한 Owner를 비활성화해도 같은 문제가 발생했다. 프로젝트에서 제거되어 멤버 기록이 없는 사용자는 영향을 주지 않았다. 계정을 다시 활성화하면 사라진 프로젝트가 돌아오기도 했다.
+- [기존 기여자의 답변](https://github.com/litmuschaos/litmus/issues/5106#issuecomment-7759422562)은 작업을 양보한다는 뜻이다. PR 제출 전 [메인테이너의 배정 안내](https://github.com/litmuschaos/litmus/issues/5106#issuecomment-3744178590)와 실제 담당자를 확인한다.
+- [이전 PR #5386](https://github.com/litmuschaos/litmus/pull/5386)의 [누락된 시각](https://github.com/litmuschaos/litmus/pull/5386#discussion_r2674149282), [중복 BSON 키](https://github.com/litmuschaos/litmus/pull/5386#discussion_r3153312741), [초대 수락 상태](https://github.com/litmuschaos/litmus/pull/5386#discussion_r3153312783)에 관한 검토 내용을 참고했다. 멤버 제거·탈퇴·권한 변경을 다루는 [PR #5790](https://github.com/litmuschaos/litmus/pull/5790)과 독립적으로 검토할 수 있다.
+
+## 개발 커밋
+
+제안하는 PR 제목은 `fix(chaoscenter): keep shared projects visible while an active Owner remains`이다.
+
+기준은 [원본 master `7a7a4ebb9`](https://github.com/litmuschaos/litmus/commit/7a7a4ebb9e20ae443cde072ec069dc6ab8eb94aa)다. 각 커밋에 구현과 해당 단계의 단위 테스트가 함께 있다.
+
+| 순서 | 커밋 | 해결한 문제 |
+|---|---|---|
+| STEP 1 | [`f19ab8939`](https://github.com/Coen90/litmus/commit/f19ab89391828bfc6fd4a451c441b469bb7956c3) | 프로젝트 표시 여부를 바꿀 수 있는 대상을 초대를 수락한 Owner로 제한한다. |
+| STEP 2 | [`a77ffc308`](https://github.com/Coen90/litmus/commit/a77ffc3080218f976b6e188c9eaa9ae775256d98) | 비활성화 후 다른 활성 Owner가 남은 프로젝트를 숨김 대상에서 제외한다. |
+| STEP 3 | [`3c5c6aecb`](https://github.com/Coen90/litmus/commit/3c5c6aecb6b7c0f49a479d11708fec94b19aaf6b) | 첫 번째 갱신의 조회 조건에 `members.user_id`를 추가한다. |
+
+개발 변경은 [repository.go](https://github.com/Coen90/litmus/blob/3c5c6aecb6b7c0f49a479d11708fec94b19aaf6b/chaoscenter/authentication/pkg/project/repository.go#L343-L394)와 [repository_test.go](https://github.com/Coen90/litmus/blob/3c5c6aecb6b7c0f49a479d11708fec94b19aaf6b/chaoscenter/authentication/pkg/project/repository_test.go) 두 파일이다. 세 테스트가 모두 `UpdateProjectState`를 호출하므로 파일명을 `project_state_test.go`에서 대상 파일에 맞춘 `repository_test.go`로 바꿨다. API, 스키마, 의존성, UI는 그대로다.
+
+## 프로젝트가 사라진 이유
+
+[관리자의 계정 상태 변경 요청](https://github.com/litmuschaos/litmus/blob/7a7a4ebb9e20ae443cde072ec069dc6ab8eb94aa/chaoscenter/authentication/api/handlers/rest/user_handlers.go#L624-L678)은 [UpdateStateTransaction](https://github.com/litmuschaos/litmus/blob/7a7a4ebb9e20ae443cde072ec069dc6ab8eb94aa/chaoscenter/authentication/pkg/services/transaction_service.go#L18-L72)에서 계정과 프로젝트 멤버 정보를 함께 갱신한다. 기존 두 번째 `UpdateMany`는 대상 사용자에게 Owner 역할만 있으면 프로젝트 전체의 `is_removed`에 계정 비활성화 여부를 그대로 기록했다.
+
+[Projects 목록](https://github.com/litmuschaos/litmus/blob/7a7a4ebb9e20ae443cde072ec069dc6ab8eb94aa/chaoscenter/authentication/api/utils/project_utils.go#L102-L120)은 `is_removed=false`인 프로젝트를 조회한다. 숨겨져도 프로젝트 문서와 `state` 필드는 유지된다. [명시적인 프로젝트 삭제](https://github.com/Coen90/litmus/blob/3c5c6aecb6b7c0f49a479d11708fec94b19aaf6b/chaoscenter/authentication/pkg/project/repository.go#L642-L656)는 별도의 `DeleteOne` 경로다. 이번 변경에는 과거에 잘못 숨겨진 데이터를 일괄 복구하는 작업이 없다.
+
+## 수정 후 동작
+
+활성 Owner는 **같은 멤버 기록**에서 역할이 `Owner`이고 초대 상태가 `Accepted`이며 `deactivated_at`이 누락, `null` 또는 `0`인 사용자다. 아래 표는 계정 B의 상태를 바꿀 때 프로젝트의 `is_removed`에 적용하는 규칙이다.
+
+| B의 멤버 상태 | 다른 활성 Owner | B 비활성화 | B 재활성화 |
+|---|---|---|---|
+| 수락한 Owner | 있음 | 기존 값 유지 | 표시 |
+| 수락한 Owner | 없음 | 숨김 | 표시 |
+| 대기·거절·탈퇴한 Owner | 무관 | 기존 값 유지 | 기존 값 유지 |
+| Editor, Executor, Viewer | 무관 | 기존 값 유지 | 기존 값 유지 |
+| 멤버 기록 없음 | 무관 | 갱신 대상에서 제외 | 갱신 대상에서 제외 |
+
+**마지막 Owner에 대한 정책은 검토가 필요하다.** 최초 제보자는 사용자 비활성화가 프로젝트 표시 여부에 영향을 주지 않기를 요청했다. [후속 논의](https://github.com/litmuschaos/litmus/issues/5106#issuecomment-6724761945)에서 마지막 활성 Owner까지 비활성화할 때의 정책은 확정되지 않았다. 현재 구현은 이때 프로젝트를 숨기므로 Editor도 목록에서 볼 수 없다. 수락한 Owner 계정을 다시 활성화하면 복원된다. PR 초안에서 이 동작에 대한 확인을 요청한다.
+
+## 두 번의 갱신 순서
+
+1. **멤버 시각 갱신** · 첫 번째 `UpdateMany`는 `members.user_id`로 관련 프로젝트를 고른 뒤 `arrayFilters`로 그 사용자만 갱신한다. 비활성화할 때는 시각을 밀리초로 기록하고 재활성화할 때는 0을 기록한다. 이 단계는 역할과 무관하다.
+2. **프로젝트 표시 여부 갱신** · 두 번째 `UpdateMany`는 ID, Owner 역할, 수락 상태를 한 `$elemMatch`에서 확인한다. 비활성화할 때만 같은 `members` 키에 `$not`과 두 번째 `$elemMatch`를 붙여 활성 Owner가 남은 프로젝트를 제외한다. 첫 번째 갱신으로 B가 이미 비활성 상태이므로 B를 다시 제외하거나 Owner 수를 별도로 조회할 필요가 없다. 재활성화할 때는 B 자신이 활성 Owner가 되므로 이 조건을 추가하지 않는다.
+
+기존 트랜잭션과 두 번의 쓰기를 유지한다. 고정 조건은 `bson.D`를 쓰고, 비활성화 시 `$not`을 추가하는 `ownerFilter`에만 `bson.M`을 사용한다. 추가한 `bson.D` 항목에는 `Key`와 `Value`를 명시했다.
+
+## 다른 PC에서 확인하기
+
+`fork`가 `Coen90/litmus`를 가리키는 저장소의 루트에서 실행한다. 기존 개발 브랜치의 이력이 교체됐으므로 이전 로컬 브랜치에 바로 `git pull`을 실행하면 두 이력이 섞일 수 있다. 아래 명령은 현재 체크아웃을 바꾸지 않는다.
 
 ```sh
-git fetch fork codex/fix-5106-project-visibility codex/fix-5106-project-visibility-docs
-git log -1 --oneline fork/codex/fix-5106-project-visibility
-git log -1 --oneline fork/codex/fix-5106-project-visibility-docs
+git fetch fork
+git log --reverse --oneline 7a7a4ebb9..fork/codex/fix-5106-project-visibility
+git diff --stat 7a7a4ebb9...fork/codex/fix-5106-project-visibility
+git show fork/codex/fix-5106-project-visibility-docs:docs/issue-5106/README.md
 ```
 
-코드와 테스트를 확인할 때는 개발 브랜치의 `4f450948a`을 기준으로 [검증 절차](VERIFICATION.md#실행-절차)를 따른다. [핸들러 검사](HANDLER.md)는 개발 브랜치를 유지한 채 문서 브랜치에서 예제를 읽어 실행할 수 있다.
-
-## 요구사항과 범위
-
-관리자가 사용자 B를 비활성화해도 프로젝트에 활성 Owner A가 남아 있으면 A는 계속 프로젝트를 볼 수 있어야 한다. 원문에서는 B가 초대 대기 중이었다. [추가 재현](https://github.com/litmuschaos/litmus/issues/5106#issuecomment-7755655703)에서는 B가 초대를 수락하거나 탈퇴한 뒤에도 A의 목록에서 프로젝트가 사라졌다. B를 프로젝트에서 제거한 뒤에는 문제가 재현되지 않았다.
-
-원문은 어떤 사용자를 비활성화해도 프로젝트 표시가 달라지지 않기를 요청했다. [이후 논의](https://github.com/litmuschaos/litmus/issues/5106#issuecomment-6724761945)에서 마지막 활성 Owner에 대한 정책은 확정되지 않았다. 마지막 활성 Owner를 비활성화하면 Editor를 포함한 멤버의 Projects 목록에서 프로젝트를 숨긴다. 기존 Owner 계정을 다시 활성화하거나 다른 활성 사용자가 Owner 초대를 수락하면 프로젝트를 다시 표시한다. PR 초안에 정책 확인 요청을 포함했다.
-
-| 대상 B의 멤버십 | 다른 활성 Owner | B 비활성화 | B 재활성화 |
-|---|---|---|---|
-| 수락한 Owner | 있음 | 표시 유지 | 표시 |
-| 수락한 Owner | 없음 | 숨김 | 표시 |
-| 대기, 거절, 탈퇴한 Owner | 무관 | 기존 상태 유지 | 기존 상태 유지 |
-| Editor 등 다른 역할 | 무관 | 기존 상태 유지 | 기존 상태 유지 |
-| 멤버 기록 없음 | 무관 | 변경 없음 | 변경 없음 |
-
-활성 Owner는 같은 멤버 레코드의 역할이 Owner이고 초대 상태가 Accepted이며 deactivated_at이 누락, null 또는 0인 사용자다. 비활성화 시 대상 멤버의 시각을 기록하고 재활성화 시 0으로 바꾸는 동작은 역할과 무관하게 유지한다.
-
-## 원인
-
-1. [관리자 요청](https://github.com/litmuschaos/litmus/blob/7a7a4ebb9e20ae443cde072ec069dc6ab8eb94aa/chaoscenter/authentication/api/handlers/rest/user_handlers.go#L624-L678)은 [UpdateStateTransaction](https://github.com/litmuschaos/litmus/blob/7a7a4ebb9e20ae443cde072ec069dc6ab8eb94aa/chaoscenter/authentication/pkg/services/transaction_service.go#L18-L72)으로 사용자와 프로젝트를 함께 갱신한다.
-2. [UpdateProjectState](https://github.com/litmuschaos/litmus/blob/7a7a4ebb9e20ae443cde072ec069dc6ab8eb94aa/chaoscenter/authentication/pkg/project/repository.go#L343-L388)는 멤버 시각을 갱신한 뒤 B의 Owner 역할만 확인해 프로젝트 전체의 is_removed를 덮어쓴다. [목록 필터](https://github.com/litmuschaos/litmus/blob/7a7a4ebb9e20ae443cde072ec069dc6ab8eb94aa/chaoscenter/authentication/api/utils/project_utils.go#L102-L120)가 숨겨진 프로젝트를 제외한다.
-3. 기존 [UpdateInvite](https://github.com/litmuschaos/litmus/blob/7a7a4ebb9e20ae443cde072ec069dc6ab8eb94aa/chaoscenter/authentication/pkg/project/repository.go#L257-L286)는 초대 수락 시 가입 시각과 초대 상태만 갱신했다. 마지막 활성 Owner를 비활성화한 후 새 Owner가 초대를 수락해도 프로젝트가 계속 숨겨졌다.
-
-## 이전 시도와 경계
-
-[PR #5386](https://github.com/litmuschaos/litmus/pull/5386)은 병합되지 않았다. 리뷰에서 지적한 [누락된 시각](https://github.com/litmuschaos/litmus/pull/5386#discussion_r2674149282), [동일한 BSON 키 중복](https://github.com/litmuschaos/litmus/pull/5386#discussion_r3153312741), [초대 수락 여부](https://github.com/litmuschaos/litmus/pull/5386#discussion_r3153312783)를 검증 대상으로 삼았다.
-
-[PR #5790](https://github.com/litmuschaos/litmus/pull/5790)은 멤버 제거, 탈퇴, 역할 변경을 다룬다. 이번 변경은 관리자 계정 상태 변경과 초대 수락에 적용하며 #5790의 병합에 의존하지 않는다. 기존에 잘못 숨겨진 모든 프로젝트를 일괄 복구하거나 UI, API, 스키마를 변경하지 않는다.
-
-## 구현
-
-고정된 조회 조건, 배열 필터와 업데이트에는 `bson.D`를 사용한다. `Key`와 `Value`를 명시해 `go vet`의 구조체 필드명 생략 경고를 피했다. 재초대할 때 `role`을 추가하는 `set`과 계정을 비활성화할 때 `$not`을 추가하는 `ownerFilter`는 `bson.M`으로 두었다. 초대 수락 파이프라인 안에서도 중첩된 `$map`과 `$cond`를 읽기 쉽게 표현하기 위해 `bson.M`을 사용했다.
-
-[repository.go](https://github.com/Coen90/litmus/blob/4f450948a14e0bd692d8055d7c6b05b7e9ab19f0/chaoscenter/authentication/pkg/project/repository.go#L365-L400)의 UpdateProjectState 안에서 기존 두 번의 UpdateMany와 세션 컨텍스트를 그대로 사용한다.
-
-1. 첫 쿼리의 대상을 `members.user_id`로 좁힌다. 배열 필터로 해당 멤버의 `deactivated_at`만 변경한다. 기존의 광범위한 쿼리는 관계없는 문서에 멤버 배열이 없을 때도 배열 갱신을 시도해 실패했다.
-2. 두 번째 쿼리는 대상 ID, Owner 역할, Accepted 초대 상태를 한 `$elemMatch`에 넣는다. 서로 다른 멤버의 조건이 섞이는 것을 막는다.
-3. 비활성화할 때에만 같은 `members` 조건에 `$not`과 두 번째 `$elemMatch`를 추가한다. 수락한 Owner 중 `deactivated_at`이 `$in: [null, 0]`인 멤버가 한 명이라도 있으면 숨김 처리에서 제외된다. 누락된 값도 null 조건에 일치한다. 첫 쿼리에서 대상 사용자의 시각이 갱신된 상태이므로 별도로 사용자 수를 세거나 대상 ID를 제외할 필요가 없다.
-4. 재활성화하면 수락한 Owner가 속한 프로젝트에만 `is_removed=false`를 적용한다. 탈퇴 기록과 미수락 초대로는 숨김 상태가 해제되지 않는다.
-
-두 쓰기의 원자성은 호출자가 시작한 서비스 트랜잭션에 의존한다. 물리적 프로젝트 삭제는 [별도 DeleteOne](https://github.com/Coen90/litmus/blob/4f450948a14e0bd692d8055d7c6b05b7e9ab19f0/chaoscenter/authentication/pkg/project/repository.go#L648-L662)을 사용하며 재활성화 작업은 문서를 생성하지 않는다.
-
-### B01 · 숨겨진 프로젝트에서 Owner 초대 수락
-
-[`UpdateInvite`](https://github.com/Coen90/litmus/blob/4f450948a14e0bd692d8055d7c6b05b7e9ab19f0/chaoscenter/authentication/pkg/project/repository.go#L256-L322)는 초대 수락을 `acceptInvitation`으로 분리한다. MongoDB 4.2의 업데이트 파이프라인으로 같은 프로젝트 문서에서 초대 상태, 가입 시각, 표시 여부를 한 번에 갱신한다. 인증된 사용자 ID와 일치하고 활성 상태인 Pending 멤버만 Accepted로 변경한다. 그 멤버의 저장된 역할이 Owner이면 `is_removed=false`로 바꾼다. 다른 역할이면 기존 표시 상태를 유지한다.
-
-기존 Owner의 비활성화 시각과 다른 멤버의 데이터는 유지된다. 비활성 계정, 이미 처리한 초대 또는 멤버가 없는 프로젝트는 수락으로 변경되지 않는다. 프로젝트의 `state` 필드와 명시적 삭제 경로도 그대로다.
-
-## 별도로 추적할 현상
-
-아래 세 현상은 B01 수정 전 비교한 기준 master와 개발 브랜치 양쪽에서 재현했다. 번호는 로컬 검증 기록용이며 GitHub 이슈 번호와 다르다.
-
-| 구분 | 재현 조건과 관찰 결과 |
-|---|---|
-| B02 | 같은 프로젝트의 두 Owner 계정을 동시에 비활성화하면 MongoDB 쓰기 충돌로 한 요청이 HTTP 500을 반환했다. [동일 초대의 중복 수락](VERIFICATION.md#동일-초대의-중복-수락)과는 다른 요청이다. |
-| B03 | 대기·거절·탈퇴 상태의 Owner 프로젝트가 Settings → Your Projects에 남았다. Projects 목록에서는 제외됐다. |
-| B04 | 유일한 Owner가 다른 사용자를 Owner로 초대했을 때, 수신자의 Invitations에서 Invited By에 수신자 본인이 표시됐다. |
-
-## 검토 기록과 남은 범위
-
-- 독립 코드 리뷰에서 테스트의 기대값을 조회 결과의 다른 필드에서 유추할 경우 오류를 놓칠 수 있다는 의견이 있었다. 초기 표시 상태와 기존 Owner 레코드를 각각 대조하도록 바꿨다. 테스트 DB 정리에서 삭제가 실패해도 연결 종료를 시도한다.
-- 이미 숨겨진 프로젝트의 과거 원인은 저장돼 있지 않다. 이 수정은 별도 데이터 보정 작업을 수행하지 않는다. 수정 전에 이미 수락했지만 숨겨져 있는 프로젝트는 자동으로 소급 복원되지 않는다.
-- 새 의존성, 화면 변경, 권한 변경, 신규 스키마는 없다. 수정 전후에 사이드 브라우저, 인증 API, MongoDB에서 [초대 수락 후 프로젝트 복원](VERIFICATION.md#b01-브라우저-검증)을 확인했다.
+작업 트리가 깨끗하면 `git switch --detach fork/codex/fix-5106-project-visibility`로 해당 버전을 검토할 수 있다. 이전 구현은 [백업 브랜치](https://github.com/Coen90/litmus/tree/codex/backup-5106-before-rework-4f450948a)에 보존했다. 문서는 [전용 브랜치](https://github.com/Coen90/litmus/tree/codex/fix-5106-project-visibility-docs/docs/issue-5106)에서만 관리한다.
